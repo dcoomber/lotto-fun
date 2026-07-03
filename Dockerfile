@@ -4,4 +4,4 @@ WORKDIR /app
 
 RUN apk update && apk add build-base
 
-COPY app/. .
+COPY . .
