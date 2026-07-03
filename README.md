@@ -49,6 +49,28 @@ Least probable:  [8, 12, 21, 25, 30, "powerball: 15"]
 Mix probable:    [18, 19, 25, 34, 50, "powerball: 5"]
 ```
 
+## Running the tests
+
+The analysis logic is covered by a [Minitest](https://github.com/minitest/minitest) suite in `test/`.  Minitest and Rake ship with Ruby, so no gem installation is needed.
+
+To run the tests locally (requires Ruby ~> 3.3; a `.ruby-version` is provided for rbenv):
+
+```shell
+rake test
+```
+
+To run a single test file:
+
+```shell
+ruby -Itest test/test_stats.rb
+```
+
+To run the tests in Docker:
+
+```shell
+docker compose build && docker compose run --rm test
+```
+
 ## Experiments
 
 I try out the predictions and compare the outcome to a randomly selected "quickpick".

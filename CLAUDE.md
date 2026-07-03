@@ -22,7 +22,17 @@ ruby app/bin/lotto.rb 10
 ruby app/bin/powerball.rb 10
 ```
 
-There is no test suite or linter configured.
+## Testing
+
+Minitest (standard library) tests live in `test/`, covering the pure-logic modules (`LotteryAnalyzer`, `Stats`); the `bin/` scripts and HTTP client are untested glue. A `.ruby-version` pins 3.3.5 for rbenv.
+
+```shell
+rake test                             # whole suite
+ruby -Itest test/test_stats.rb        # single file
+docker compose run --rm test          # in Docker
+```
+
+There is no linter configured.
 
 ## Architecture
 
@@ -31,7 +41,7 @@ There is no test suite or linter configured.
 - `app/lib/lottery_analyzer.rb` — `LotteryAnalyzer.analyze_draws` tallies ball frequency across draws and returns a hash of ball → binomial probability, sorted descending; `generate_predictions` slices that sorted key list into `:most`, `:median`, `:least`, and `:mix` picks.
 - `app/lib/stats.rb` — `Stats.binomial_probability(hit_rate, number_of_draws, probability)`.
 
-Note the Dockerfile copies only `app/` into the image, so files outside `app/` (e.g. the Gemfile) are not available in the container; the compose file bind-mounts the repo root to `/app` at runtime anyway.
+The Dockerfile copies the whole repo into the image (minus `.dockerignore` entries), and the compose file bind-mounts the repo root over `/app` at runtime, so local edits are picked up without rebuilding. Compose defines two services: `app` (runs both prediction scripts) and `test` (runs `rake test`).
 
 ## Experiments
 
