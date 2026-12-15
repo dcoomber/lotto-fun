@@ -1,0 +1,63 @@
+require_relative 'test_helper'
+require_relative '../app/lib/regions/uk'
+
+class TestUK < Minitest::Test
+  LOTTO, EUROMILLIONS = Regions::UK::GAMES
+
+  def test_counts_both_lotto_rounds_without_the_bonus_balls
+    history = Regions::UK.parse_history(LOTTO, fixture('uk/lotto.html'))
+
+    assert_equal 6, history.size
+    assert_equal Draw.new([11, 15, 21, 25, 38, 52], []), history[0]
+    assert_equal Draw.new([4, 28, 32, 48, 50, 55], []), history[1]
+  end
+
+  def test_parses_euromillions_draws_with_the_lucky_stars
+    history = Regions::UK.parse_history(EUROMILLIONS, fixture('uk/euromillions.html'))
+
+    assert_equal 3, history.size
+    assert_equal Draw.new([11, 19, 25, 43, 50], [2, 6]), history.first
+  end
+
+  def test_skips_draws_without_results
+    html = page([{ 'drawNo' => 2, 'drawnNumbers' => nil }, result([1, 2, 3, 4, 5, 6])])
+
+    assert_equal 1, Regions::UK.parse_history(LOTTO, html).size
+  end
+
+  def test_brackets_and_quotes_in_strings_do_not_confuse_the_parser
+    html = page([result([1, 2, 3, 4, 5, 6]).merge('note' => 'a ] "quoted" [ \\ note'), result([7, 8, 9, 10, 11, 12])])
+
+    assert_equal 2, Regions::UK.parse_history(LOTTO, html).size
+  end
+
+  def test_rejects_unexpected_numbers
+    [[1, 2, 3, 4, 5, 60], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5, '6'], nil].each do |numbers|
+      assert_history_error(/unexpected numbers in draw 1/) { Regions::UK.parse_history(LOTTO, page([result(numbers)])) }
+    end
+    assert_history_error(/unexpected numbers/) do
+      Regions::UK.parse_history(EUROMILLIONS, page([result([1, 2, 3, 4, 5], [1, 13])]))
+    end
+  end
+
+  def test_rejects_unusable_pages
+    assert_history_error(/not found/) { Regions::UK.parse_history(LOTTO, '<!DOCTYPE html>') }
+    assert_history_error(/no draws found/) { Regions::UK.parse_history(LOTTO, page([])) }
+  end
+
+  private
+
+  def assert_history_error(message, &block)
+    assert_match message, assert_raises(HistoryError, &block).message
+  end
+
+  def result(primary, secondary = [7])
+    numbers = { 'primaryNumbers' => primary, 'secondaryNumbers' => secondary }
+    { 'drawNo' => 1, 'drawnNumbers' => { 'drawnNumbers' => numbers, 'drawnNumbersAdditional' => nil } }
+  end
+
+  def page(results)
+    data = JSON.generate('drawResultsData' => { 'drawResults' => results })
+    "<script>self.__next_f.push([1,#{JSON.generate(data)}])</script>"
+  end
+end

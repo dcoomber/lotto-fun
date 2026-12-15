@@ -1,9 +1,10 @@
 require_relative 'history_error'
 require_relative 'predictor'
+require_relative 'regions/uk'
 require_relative 'regions/za'
 
 module CLI
-  REGIONS = { 'za' => Regions::ZA }.freeze
+  REGIONS = { 'uk' => Regions::UK, 'za' => Regions::ZA }.freeze
 
   USAGE = "Usage: predict.rb REGION\n" \
           "  REGION  one of: #{REGIONS.keys.join(', ')}".freeze

@@ -1,14 +1,12 @@
 require_relative 'test_helper'
+require_relative '../app/lib/draw'
 require_relative '../app/lib/predictor'
 
 class TestPredictor < Minitest::Test
   HISTORY = [
-    { 'ball1' => 7, 'ball2' => 3, 'powerball' => 4 },
-    { 'ball1' => 7, 'ball2' => 3, 'powerball' => 4 },
-    { 'ball1' => 7, 'ball2' => 9, 'powerball' => 4 },
-    { 'ball1' => 7, 'ball2' => 3, 'powerball' => 1 },
-    { 'ball1' => 7, 'ball2' => 3, 'powerball' => 1 },
-    { 'ball1' => 7, 'ball2' => 3, 'powerball' => 2 }
+    Draw.new([7, 3], [4, 1]),
+    Draw.new([7, 3], [4, 1]),
+    Draw.new([7, 9], [4, 2])
   ].freeze
 
   def test_reports_each_bucket
@@ -24,18 +22,21 @@ class TestPredictor < Minitest::Test
     REPORT
   end
 
-  def test_reports_the_special_ball_separately
-    report = Predictor.report({ name: 'Powerball', balls: 2, pool: [3, 7, 9], special: 'powerball', special_pool: [1, 2, 4] }, HISTORY)
+  def test_reports_a_single_special_ball
+    game = { name: 'Powerball', balls: 2, pool: [3, 7, 9], special: 'powerball', special_balls: 1, special_pool: 1..5 }
+    report = Predictor.report(game, HISTORY)
 
     assert_includes report, 'Most probable:   [3, 7, "powerball: 4"]'
-    assert_includes report, 'Median probable: [3, 7, "powerball: 1"]'
-    assert_includes report, 'Least probable:  [3, 9, "powerball: 2"]'
+    assert_includes report, 'Median probable: [3, 7, "powerball: 2"]'
+    assert_includes report, 'Least probable:  [3, 9, "powerball: 5"]'
     assert_includes report, 'Mix probable:    [3, 7, "powerball: 4"]'
   end
 
-  def test_undrawn_special_ball_is_least_probable
-    game = { name: 'Powerball', balls: 2, pool: [3, 7, 9], special: 'powerball', special_pool: 1..4 }
+  def test_reports_several_special_balls
+    game = { name: 'EuroMillions', balls: 2, pool: [3, 7, 9], special: 'lucky stars', special_balls: 2, special_pool: 1..5 }
+    report = Predictor.report(game, HISTORY)
 
-    assert_includes Predictor.report(game, HISTORY), 'Least probable:  [3, 9, "powerball: 3"]'
+    assert_includes report, 'Most probable:   [3, 7, "lucky stars: 1, 4"]'
+    assert_includes report, 'Least probable:  [3, 9, "lucky stars: 3, 5"]'
   end
 end

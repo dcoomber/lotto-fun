@@ -1,34 +1,12 @@
 require_relative 'test_helper'
 
 class TestRankBalls < Minitest::Test
-  def test_unusable_data_returns_no_balls
-    [nil, [], 'bad response', [1, 'two']].each do |data|
-      assert_equal [], LotteryAnalyzer.rank_balls(data, 6, 1..52)
-    end
-  end
-
   def test_most_drawn_balls_rank_first
-    data = [
-      { 'ball1' => 9, 'ball2' => 7 },
-      { 'ball1' => 7, 'ball2' => 3 },
-      { 'ball1' => 3, 'ball2' => 7 }
-    ]
-
-    assert_equal [7, 3, 9], LotteryAnalyzer.rank_balls(data, 2, [3, 7, 9])
+    assert_equal [7, 3, 9], LotteryAnalyzer.rank_balls([9, 7, 7, 3, 3, 7], [3, 7, 9])
   end
 
   def test_undrawn_balls_rank_last_with_ties_by_ball_number
-    assert_equal [3, 1, 2], LotteryAnalyzer.rank_balls([{ 'ball1' => 3 }], 1, 1..3)
-  end
-
-  def test_skips_non_hash_rows_and_missing_balls
-    data = [{ 'ball1' => 5 }, 'not a draw', { 'ball1' => nil }]
-
-    assert_equal [5, 4], LotteryAnalyzer.rank_balls(data, 1, 4..5)
-  end
-
-  def test_accepts_string_ball_values
-    assert_equal [12, 11], LotteryAnalyzer.rank_balls([{ 'ball1' => '12' }], 1, 11..12)
+    assert_equal [3, 1, 2], LotteryAnalyzer.rank_balls([3], 1..3)
   end
 end
 

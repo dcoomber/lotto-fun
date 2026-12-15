@@ -9,10 +9,15 @@ class TestCLI < Minitest::Test
     @err = StringIO.new
   end
 
-  def test_predicts_every_game_in_the_region
+  def test_predicts_every_south_african_game
     assert_equal 0, run_cli(%w[za])
-    assert_includes @out.string, 'Lotto predictions'
-    assert_includes @out.string, 'Powerball predictions'
+    assert_equal ['Lotto predictions', 'Powerball predictions'], @out.string.scan(/.* predictions$/)
+    assert_empty @err.string
+  end
+
+  def test_predicts_every_uk_game
+    assert_equal 0, run_cli(%w[uk])
+    assert_equal ['Lotto predictions', 'EuroMillions predictions'], @out.string.scan(/.* predictions$/)
     assert_empty @err.string
   end
 
@@ -39,11 +44,15 @@ class TestCLI < Minitest::Test
 
   # Runs the CLI against saved responses instead of the network.
   def run_cli(args, failing: nil)
-    fetch = lambda do |game|
+    za = lambda do |game|
       raise HistoryError, 'HTTP 403' if game[:name] == failing
 
       Regions::ZA.parse_history(game, fixture("za/#{game[:name].downcase}.json"))
     end
-    Regions::ZA.stub(:fetch_history, fetch) { CLI.run(args, out: @out, err: @err) }
+    uk = ->(game) { Regions::UK.parse_history(game, fixture("uk/#{game[:id]}.html")) }
+
+    Regions::ZA.stub(:fetch_history, za) do
+      Regions::UK.stub(:fetch_history, uk) { CLI.run(args, out: @out, err: @err) }
+    end
   end
 end

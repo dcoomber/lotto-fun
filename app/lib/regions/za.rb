@@ -1,11 +1,10 @@
 require 'date'
 require 'json'
-require 'net/http'
-require 'uri'
-require_relative '../history_error'
+require_relative '../draw'
+require_relative '../http'
 
 module Regions
-  # South African National Lottery. The site only serves South African IP addresses.
+  # South African National Lottery. The site refuses IP addresses outside South Africa.
   module ZA
     HISTORY_URL = URI('https://www.nationallottery.co.za/api/engine/draw/issueWinPoolInfoPageQuery')
 
@@ -18,23 +17,15 @@ module Regions
 
     GAMES = [
       { name: 'Lotto', id: 11101, balls: 6, pool: 1..52 },
-      { name: 'Powerball', id: 11201, balls: 5, pool: 1..50, special: 'powerball', special_pool: 1..16 }
+      { name: 'Powerball', id: 11201, balls: 5, pool: 1..50, special: 'powerball', special_balls: 1, special_pool: 1..16 }
     ].freeze
 
     def self.fetch_history(game)
-      response = Net::HTTP.start(HISTORY_URL.host, HISTORY_URL.port, use_ssl: true, open_timeout: 10, read_timeout: 30) do |http|
-        http.post(HISTORY_URL.path, JSON.generate(request_body(game)), 'Content-Type' => 'application/json')
-      end
-      unless response.is_a?(Net::HTTPSuccess)
-        raise HistoryError, "HTTP #{response.code} from #{HISTORY_URL.host} (are you on a South African IP address?)"
-      end
-
-      parse_history(game, response.body)
-    rescue SocketError, SystemCallError, IOError, Timeout::Error, OpenSSL::SSL::SSLError, Net::ProtocolError => e
-      raise HistoryError, "could not reach #{HISTORY_URL.host}: #{e.message} (are you on a South African IP address?)"
+      request = Net::HTTP::Post.new(HISTORY_URL, 'Content-Type' => 'application/json')
+      request.body = JSON.generate(request_body(game))
+      parse_history(game, HTTP.fetch(request, hint: 'are you on a South African IP address?'))
     end
 
-    # Converts an API response into rows of 'ball1'..'ballN', plus the special ball if the game has one.
     def self.parse_history(game, body)
       payload = JSON.parse(body)
       data = payload['data'] if payload.is_a?(Hash) && payload['code'] == 0
@@ -65,19 +56,10 @@ module Regions
     end
     private_class_method :request_body
 
-    # The last number is the bonus ball (Lotto), which is ignored, or the powerball.
+    # The last number is the powerball or, for Lotto, the bonus ball, which is ignored.
     def self.parse_draw(game, row)
       *main, last = Array(row['winNumList']).map { |number| Integer(number.to_s, 10, exception: false) }
-      last_pool = game[:special_pool] || game[:pool]
-
-      # Out of range numbers mean that the game's rules have changed, which would skew the predictions.
-      unless main.size == game[:balls] && main.all? { |ball| game[:pool].cover?(ball) } && last_pool.cover?(last)
-        raise HistoryError, "unexpected numbers in draw #{row['wagerIssue']}: #{row['winNumList']}"
-      end
-
-      draw = main.each.with_index(1).to_h { |ball, position| ["ball#{position}", ball] }
-      draw[game[:special]] = last if game[:special]
-      draw
+      Draw.build(game, row['wagerIssue'], main, game[:special] ? [last] : [])
     end
     private_class_method :parse_draw
   end

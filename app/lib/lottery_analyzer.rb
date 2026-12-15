@@ -1,11 +1,8 @@
 # Common lottery analysis logic
 module LotteryAnalyzer
   # Returns every ball in the pool, most frequently drawn first, ties by ball number.
-  def self.rank_balls(data, num_balls, pool)
-    draws = Array(data).grep(Hash)
-    return [] if draws.empty?
-
-    tally = draws.flat_map { |draw| (1..num_balls).filter_map { |ball| draw["ball#{ball}"]&.to_i } }.tally
+  def self.rank_balls(numbers, pool)
+    tally = numbers.tally
     pool.sort_by { |ball| [-tally.fetch(ball, 0), ball] }
   end
 

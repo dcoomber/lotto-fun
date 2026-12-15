@@ -14,11 +14,12 @@ Maybe I'll buy a few tickets and track the success of the predictions.  Maybe I 
 
 ### Regions
 
-| Region       | Argument | Games            |
-| ------------ | -------- | ---------------- |
-| South Africa | `za`     | Lotto, Powerball |
+| Region       | Argument | Games               |
+| ------------ | -------- | ------------------- |
+| South Africa | `za`     | Lotto, Powerball    |
+| UK           | `uk`     | Lotto, EuroMillions |
 
-The South African lottery website is only expected to work from a South African IP address, so you may need a VPN if you are elsewhere.
+The South African lottery website only works from a South African IP address, so you need a VPN if you are elsewhere.  The UK website has worked from both the UK and South Africa.
 
 ### South African Lotto
 
@@ -32,9 +33,19 @@ To play, you need to choose five numbers from the first drum, as well as one add
 
 The odds of winning the South African Powerball jackpot are quite low, at 1 in 33,900,160.  However, the game also has several other prize tiers for players who match fewer numbers.  The overall odds of winning any prize in the Powerball game are approximately 1 in 15.
 
+### UK Lotto
+
+The UK Lotto uses a format called 6/59, which means that six numbers are drawn from a pool of 59 numbers.  Every draw has two rounds, each with its own six numbers, and every entry is in both.  The odds of winning the jackpot in a draw are 1 in 22,528,738, and the overall odds of winning any prize are approximately 1 in 5.
+
+### EuroMillions
+
+EuroMillions draws five main numbers from a pool of 50 and two "Lucky Stars" from a separate pool of 12.  The goal is to match all seven to win the jackpot.  The odds of winning the jackpot are 1 in 139,838,160, and the overall odds of winning any prize are approximately 1 in 13.
+
 ### Draw history
 
-Only draws from June 2026 onwards are used.  That is when the current operator took over and changed the numbers in play (Lotto went from 58 numbers to 52 and the second Powerball drum from 20 to 16), so older draws aren't comparable.
+For the UK, the draws from the previous 180 days are used, which is all that the results pages show.  Both rounds of each Lotto draw count.
+
+For South Africa, only draws from June 2026 onwards are used.  That is when the current operator took over and changed the numbers in play (Lotto went from 58 numbers to 52 and the second Powerball drum from 20 to 16), so older draws aren't comparable.
 
 ### How the numbers are ranked
 
@@ -45,6 +56,7 @@ Numbers are ranked by how often they have been drawn.  Numbers that haven't been
 ```shell
 docker compose build
 docker compose run --rm app za
+docker compose run --rm app uk
 ```
 
 The argument is the region.
@@ -56,6 +68,8 @@ ruby app/bin/predict.rb za
 ```
 
 ### Sample output
+
+South Africa (`za`):
 
 ```
 Lotto predictions
@@ -70,7 +84,25 @@ Powerball predictions
 Most probable:   [4, 9, 21, 38, 40, "powerball: 4"]
 Median probable: [12, 22, 26, 34, 46, "powerball: 12"]
 Least probable:  [1, 11, 35, 41, 48, "powerball: 14"]
-Mix probable:    [4, 9, 34, 41, 46, "powerball: 4"]
+Mix probable:    [4, 9, 11, 34, 46, "powerball: 4"]
+```
+
+UK (`uk`):
+
+```
+Lotto predictions
+======================================================
+Most probable:   [22, 32, 38, 42, 45, 54]
+Median probable: [3, 8, 14, 21, 55, 57]
+Least probable:  [1, 10, 16, 19, 36, 50]
+Mix probable:    [3, 8, 16, 32, 50, 54]
+
+EuroMillions predictions
+======================================================
+Most probable:   [8, 10, 37, 39, 48, "lucky stars: 2, 10"]
+Median probable: [2, 5, 11, 23, 33, "lucky stars: 4, 6"]
+Least probable:  [4, 6, 20, 40, 43, "lucky stars: 3, 7"]
+Mix probable:    [4, 11, 23, 39, 48, "lucky stars: 2, 10"]
 ```
 
 ## Running the tests

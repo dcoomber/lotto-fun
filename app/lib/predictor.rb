@@ -2,8 +2,9 @@ require_relative 'lottery_analyzer'
 
 # Formats the predictions for a single game.
 #
-# Games are hashes with a :name, a :balls count and, for games with a
-# separately drawn ball, a :special ball name (e.g. 'powerball').
+# Games are hashes with a :name, a number of :balls and the :pool they are drawn
+# from. Games with separately drawn balls (e.g. the powerball) also have their
+# name as :special, plus :special_balls and :special_pool.
 module Predictor
   LABELS = {
     most: 'Most probable:',
@@ -13,24 +14,20 @@ module Predictor
   }.freeze
 
   def self.report(game, history)
-    ranked_balls = LotteryAnalyzer.rank_balls(history, game[:balls], game[:pool])
-    predictions = LotteryAnalyzer.generate_predictions(ranked_balls, game[:balls])
-    special = game[:special] ? special_predictions(history, game) : {}
+    main = predictions(history.flat_map(&:main), game[:pool], game[:balls])
+    special = predictions(history.flat_map(&:special), game[:special_pool], game[:special_balls]) if game[:special]
 
     lines = LABELS.map do |bucket, label|
-      picks = predictions[bucket].sort
-      picks.push("#{game[:special]}: #{special[bucket]}") if game[:special]
+      picks = main[bucket].sort
+      picks.push("#{game[:special]}: #{special[bucket].sort.join(', ')}") if special
       "#{label.ljust(16)} #{picks}"
     end
 
     ["#{game[:name]} predictions", '=' * 54, *lines].join("\n")
   end
 
-  def self.special_predictions(history, game)
-    draws = history.map { |draw| { 'ball1' => draw[game[:special]] } }
-    balls = LotteryAnalyzer.rank_balls(draws, 1, game[:special_pool])
-
-    { most: balls.first, median: balls[balls.size / 2], least: balls.last, mix: balls.first }
+  def self.predictions(numbers, pool, num_picks)
+    LotteryAnalyzer.generate_predictions(LotteryAnalyzer.rank_balls(numbers, pool), num_picks)
   end
-  private_class_method :special_predictions
+  private_class_method :predictions
 end

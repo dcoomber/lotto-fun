@@ -8,14 +8,14 @@ class TestZA < Minitest::Test
     history = Regions::ZA.parse_history(LOTTO, fixture('za/lotto.json'))
 
     assert_equal 4, history.size
-    assert_equal({ 'ball1' => 26, 'ball2' => 52, 'ball3' => 16, 'ball4' => 12, 'ball5' => 15, 'ball6' => 29 }, history.first)
+    assert_equal Draw.new([26, 52, 16, 12, 15, 29], []), history.first
   end
 
   def test_parses_powerball_draws_with_the_powerball
     history = Regions::ZA.parse_history(POWERBALL, fixture('za/powerball.json'))
 
     assert_equal 4, history.size
-    assert_equal({ 'ball1' => 38, 'ball2' => 25, 'ball3' => 26, 'ball4' => 46, 'ball5' => 49, 'powerball' => 10 }, history.first)
+    assert_equal Draw.new([38, 25, 26, 46, 49], [10]), history.first
   end
 
   def test_skips_draws_without_results
