@@ -1,6 +1,6 @@
 # Lotto Fun
 
-> Disclaimer:  I don't encourage or endorse gambling as a means to get rich.
+> Disclaimer:  I don't encourage or endorse gambling.
 > 
 > Make sure to read the [LICENSE](./LICENSE) as you accept all responsibility related to the use of this application.
 
