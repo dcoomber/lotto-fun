@@ -12,10 +12,10 @@ module Predictor
     mix: 'Mix probable:'
   }.freeze
 
-  def self.report(game, history, number_of_draws)
-    probability = LotteryAnalyzer.analyze_draws(history, game[:balls], game[:pool], number_of_draws)
-    predictions = LotteryAnalyzer.generate_predictions(probability, game[:balls])
-    special = game[:special] ? special_predictions(history, game, number_of_draws) : {}
+  def self.report(game, history)
+    ranked_balls = LotteryAnalyzer.rank_balls(history, game[:balls], game[:pool])
+    predictions = LotteryAnalyzer.generate_predictions(ranked_balls, game[:balls])
+    special = game[:special] ? special_predictions(history, game) : {}
 
     lines = LABELS.map do |bucket, label|
       picks = predictions[bucket].sort
@@ -23,12 +23,12 @@ module Predictor
       "#{label.ljust(16)} #{picks}"
     end
 
-    ["#{game[:name]} predictions for #{number_of_draws} draw(s)", '=' * 54, *lines].join("\n")
+    ["#{game[:name]} predictions", '=' * 54, *lines].join("\n")
   end
 
-  def self.special_predictions(history, game, number_of_draws)
+  def self.special_predictions(history, game)
     draws = history.map { |draw| { 'ball1' => draw[game[:special]] } }
-    balls = LotteryAnalyzer.analyze_draws(draws, 1, game[:special_pool], number_of_draws).keys
+    balls = LotteryAnalyzer.rank_balls(draws, 1, game[:special_pool])
 
     { most: balls.first, median: balls[balls.size / 2], least: balls.last, mix: balls.first }
   end

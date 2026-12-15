@@ -3,8 +3,6 @@ services:
     build: .
     volumes:
       - .:/app
-    environment:
-      DRAWS: ${DRAWS:-1}
     entrypoint: ["ruby", "app/bin/predict.rb"]
   test:
     build: .

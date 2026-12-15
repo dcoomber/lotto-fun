@@ -38,39 +38,34 @@ Only draws from June 2026 onwards are used.  That is when the current operator t
 
 ### How the numbers are ranked
 
-Each number is ranked by the probability of it being drawn at least once in the given number of draws, based on how often it has been drawn before.  Numbers that haven't been drawn yet rank last.  More draws raise every probability but never change the order, so the predictions are the same for any number of draws.
+Numbers are ranked by how often they have been drawn.  Numbers that haven't been drawn yet rank last, and ties go to the lower number.
 
 ## Using the scripts
 
 ```shell
-cp -i .env.example .env
 docker compose build
 docker compose run --rm app za
 ```
 
-The first argument is the region.  The number of draws to predict for comes from `DRAWS` in `.env`, or can be given as a second argument:
-
-```shell
-docker compose run --rm app za 5
-```
+The argument is the region.
 
 To run it without Docker (requires Ruby ~> 3.3):
 
 ```shell
-ruby app/bin/predict.rb za 5
+ruby app/bin/predict.rb za
 ```
 
 ### Sample output
 
 ```
-Lotto predictions for 10 draw(s)
+Lotto predictions
 ======================================================
 Most probable:   [8, 10, 19, 24, 46, 47]
 Median probable: [2, 3, 4, 44, 48, 52]
 Least probable:  [1, 27, 33, 37, 45, 49]
 Mix probable:    [1, 2, 10, 24, 49, 52]
 
-Powerball predictions for 10 draw(s)
+Powerball predictions
 ======================================================
 Most probable:   [4, 9, 21, 38, 40, "powerball: 4"]
 Median probable: [12, 22, 26, 34, 46, "powerball: 12"]
@@ -91,7 +86,7 @@ rake test
 To run a single test file:
 
 ```shell
-ruby -Itest test/test_stats.rb
+ruby -Itest test/test_cli.rb
 ```
 
 To run the tests in Docker:
