@@ -8,7 +8,7 @@
 
 Does history repeat itself?  Probably not in terms of the lottery.
 
-...  but I was bored so I wrote a script to download the lottery history and perform some arbitrary calculations to assess the probability of a number being drawn again.
+...  but I was bored so I wrote a script to download the lottery history and rank the numbers by how often they have been drawn.
 
 Maybe I'll buy a few tickets and track the success of the predictions.  Maybe I won't
 
@@ -22,7 +22,7 @@ The South African lottery website is only expected to work from a South African 
 
 ### South African Lotto
 
-The South African lottery uses a format called 6/52, which means that six numbers are drawn from a pool of 52 numbers.  The odds of winning the jackpot are therefore 1 in 20,358,520.  These odds remain the same regardless of how many tickets you buy.  The overall odds of winning any prize in the South African Lotto are approximately 1 in 38.
+The South African lottery uses a format called 6/52, which means that six numbers are drawn from a pool of 52 numbers.  The odds of winning the jackpot are therefore 1 in 20,358,520.  These odds are per ticket and are the same whichever numbers you choose.  The overall odds of winning any prize in the South African Lotto are approximately 1 in 38.
 
 ### South African Powerball
 
