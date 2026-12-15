@@ -25,7 +25,7 @@ module CLI
 
     # One game failing should not hide the predictions for the others.
     results = region::GAMES.map do |game|
-      store = DrawStore.new(File.join(data_dir, region_name, "#{game[:name].downcase}.csv"), game)
+      store = DrawStore.new(File.join(data_dir, region_name, "#{game[:name].downcase.tr(' ', '_')}.csv"), game)
       predict(region, game, store, out, err)
     end
     results.all? ? 0 : 1

@@ -2,7 +2,7 @@ require_relative 'test_helper'
 require_relative '../app/lib/regions/uk'
 
 class TestUK < Minitest::Test
-  LOTTO, EUROMILLIONS = Regions::UK::GAMES
+  LOTTO, EUROMILLIONS, POWERBALL, SET_FOR_LIFE, THUNDERBALL = Regions::UK::GAMES
 
   def test_counts_both_lotto_rounds
     history = Regions::UK.parse_history(LOTTO, fixture('uk/lotto.html'))
@@ -17,6 +17,27 @@ class TestUK < Minitest::Test
 
     assert_equal 3, history.size
     assert_equal Draw.new(2007, '2026-12-15', 1, [11, 19, 25, 43, 50], [2, 6]), history.first
+  end
+
+  def test_parses_powerball_draws
+    history = Regions::UK.parse_history(POWERBALL, fixture('uk/powerball.html'))
+
+    assert_equal 3, history.size
+    assert_equal Draw.new(63, '2026-12-15', 1, [1, 2, 49, 55, 56], [11]), history.first
+  end
+
+  def test_parses_set_for_life_draws
+    history = Regions::UK.parse_history(SET_FOR_LIFE, fixture('uk/set-for-life.html'))
+
+    assert_equal 3, history.size
+    assert_equal Draw.new(809, '2026-12-14', 1, [1, 3, 6, 7, 10], [8]), history.first
+  end
+
+  def test_parses_thunderball_draws
+    history = Regions::UK.parse_history(THUNDERBALL, fixture('uk/thunderball.html'))
+
+    assert_equal 3, history.size
+    assert_equal Draw.new(4026, '2026-12-15', 1, [14, 26, 28, 29, 31], [4]), history.first
   end
 
   def test_skips_draws_without_results

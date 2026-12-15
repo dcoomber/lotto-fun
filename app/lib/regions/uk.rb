@@ -11,7 +11,13 @@ module Regions
       { name: 'Lotto', id: 'lotto', balls: 6, pool: 1..59,
         special: 'bonus', special_balls: 1, special_pool: 1..59, predict_special: false },
       { name: 'EuroMillions', id: 'euromillions', balls: 5, pool: 1..50,
-        special: 'lucky stars', special_balls: 2, special_pool: 1..12, predict_special: true }
+        special: 'lucky stars', special_balls: 2, special_pool: 1..12, predict_special: true },
+      { name: 'Powerball', id: 'powerball', balls: 5, pool: 1..69,
+        special: 'powerball', special_balls: 1, special_pool: 1..26, predict_special: true },
+      { name: 'Set For Life', id: 'set-for-life', balls: 5, pool: 1..47,
+        special: 'life ball', special_balls: 1, special_pool: 1..10, predict_special: true },
+      { name: 'Thunderball', id: 'thunderball', balls: 5, pool: 1..39,
+        special: 'thunderball', special_balls: 1, special_pool: 1..14, predict_special: true }
     ].freeze
 
     # The page's data is a stream of JSON strings, pushed by a series of script tags.

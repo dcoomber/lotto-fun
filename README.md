@@ -14,10 +14,10 @@ Maybe I'll buy a few tickets and track the success of the predictions.  Maybe I 
 
 ### Regions
 
-| Region       | Argument | Games               |
-| ------------ | -------- | ------------------- |
-| South Africa | `za`     | Lotto, Powerball    |
-| UK           | `uk`     | Lotto, EuroMillions |
+| Region       | Argument | Games                                                     |
+| ------------ | -------- | --------------------------------------------------------- |
+| South Africa | `za`     | Lotto, Powerball                                          |
+| UK           | `uk`     | Lotto, EuroMillions, Powerball, Set For Life, Thunderball |
 
 The South African lottery website only works from a South African IP address, so you need a VPN to fetch new draws if you are elsewhere.  Without one, the saved draws are used.  The UK website has worked from both the UK and South Africa.
 
@@ -41,13 +41,25 @@ The UK Lotto uses a format called 6/59, which means that six numbers are drawn f
 
 EuroMillions draws five main numbers from a pool of 50 and two "Lucky Stars" from a separate pool of 12.  The goal is to match all seven to win the jackpot.  The odds of winning the jackpot are 1 in 139,838,160, and the overall odds of winning any prize are approximately 1 in 13.
 
+### UK Powerball
+
+The UK joined the US Powerball in July 2026.  It draws five main numbers from a pool of 69 and one "Powerball" from a separate pool of 26.  The odds of winning the jackpot are 1 in 292,201,338, and the overall odds of winning any prize are approximately 1 in 13.
+
+### Set For Life
+
+Set For Life draws five main numbers from a pool of 47 and one "Life Ball" from a separate pool of 10.  The top prize is £10,000 every month for 30 years rather than a lump sum.  The odds of winning it are 1 in 15,339,390, and the overall odds of winning any prize are approximately 1 in 12.
+
+### Thunderball
+
+Thunderball draws five main numbers from a pool of 39 and one "Thunderball" from a separate pool of 14.  The top prize is fixed at £500,000.  The odds of winning it are 1 in 8,060,598, and the overall odds of winning any prize are approximately 1 in 13.
+
 ### Draw history
 
 Every draw is saved in [data](./data), with one CSV file per game.  Each run fetches the latest draws, adds any new ones to the files and makes its predictions from everything saved.  If a lottery website can't be reached, the saved draws are used on their own.
 
 Commit the files after a run to keep the new draws.  The UK website only shows the previous 180 days, so run it more often than that to avoid gaps.
 
-For the UK, the saved draws start in June 2026.  Both rounds of each Lotto draw count.
+For the UK, the saved draws start in June 2026, or July 2026 for Powerball, which is when it launched.  Both rounds of each Lotto draw count.
 
 For South Africa, only draws from June 2026 onwards are used.  That is when the current operator took over and changed the numbers in play (Lotto went from 58 numbers to 52 and the second Powerball drum from 20 to 16), so older draws aren't comparable.
 
@@ -107,6 +119,27 @@ Most probable:   [8, 10, 37, 39, 48, "lucky stars: 2, 10"]
 Median probable: [2, 5, 11, 23, 33, "lucky stars: 4, 6"]
 Least probable:  [4, 6, 20, 40, 43, "lucky stars: 3, 7"]
 Mix probable:    [4, 11, 23, 39, 48, "lucky stars: 2, 10"]
+
+Powerball predictions
+======================================================
+Most probable:   [3, 4, 19, 42, 58, "powerball: 23"]
+Median probable: [2, 60, 64, 68, 69, "powerball: 1"]
+Least probable:  [52, 53, 62, 63, 66, "powerball: 26"]
+Mix probable:    [3, 19, 63, 68, 69, "powerball: 23"]
+
+Set For Life predictions
+======================================================
+Most probable:   [1, 4, 10, 15, 19, "life ball: 10"]
+Median probable: [12, 14, 18, 23, 26, "life ball: 3"]
+Least probable:  [8, 25, 27, 31, 44, "life ball: 2"]
+Mix probable:    [8, 10, 15, 18, 23, "life ball: 10"]
+
+Thunderball predictions
+======================================================
+Most probable:   [15, 16, 23, 25, 34, "thunderball: 3"]
+Median probable: [12, 21, 26, 35, 37, "thunderball: 14"]
+Least probable:  [13, 14, 22, 29, 39, "thunderball: 5"]
+Mix probable:    [13, 21, 25, 26, 34, "thunderball: 3"]
 ```
 
 ## Running the tests

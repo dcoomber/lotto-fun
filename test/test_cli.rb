@@ -23,7 +23,9 @@ class TestCLI < Minitest::Test
 
   def test_predicts_every_uk_game
     assert_equal 0, run_cli(%w[uk])
-    assert_equal ['Lotto predictions', 'EuroMillions predictions'], @out.string.scan(/.* predictions$/)
+    assert_equal ['Lotto predictions', 'EuroMillions predictions', 'Powerball predictions', 'Set For Life predictions',
+                  'Thunderball predictions'],
+                 @out.string.scan(/.* predictions$/)
     refute_match(/Error|Warning/, @err.string)
   end
 
@@ -49,7 +51,7 @@ class TestCLI < Minitest::Test
   def test_saves_new_draws_once
     run_cli(%w[uk])
     assert_includes @err.string, 'Lotto: saved 6 new result(s)'
-    assert_equal %w[euromillions.csv lotto.csv], Dir.children(File.join(@data_dir, 'uk')).sort
+    assert_equal %w[euromillions.csv lotto.csv powerball.csv set_for_life.csv thunderball.csv], Dir.children(File.join(@data_dir, 'uk')).sort
 
     @err.truncate(0)
     run_cli(%w[uk])
