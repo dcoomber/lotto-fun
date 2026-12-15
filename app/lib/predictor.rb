@@ -3,8 +3,8 @@ require_relative 'lottery_analyzer'
 # Formats the predictions for a single game.
 #
 # Games are hashes with a :name, a number of :balls and the :pool they are drawn
-# from. Games with separately drawn balls (e.g. the powerball) also have their
-# name as :special, plus :special_balls and :special_pool.
+# from. :special, :special_balls and :special_pool describe the separately drawn
+# balls, which are only predicted if players pick them (:predict_special).
 module Predictor
   LABELS = {
     most: 'Most probable:',
@@ -15,7 +15,7 @@ module Predictor
 
   def self.report(game, history)
     main = predictions(history.flat_map(&:main), game[:pool], game[:balls])
-    special = predictions(history.flat_map(&:special), game[:special_pool], game[:special_balls]) if game[:special]
+    special = predictions(history.flat_map(&:special), game[:special_pool], game[:special_balls]) if game[:predict_special]
 
     lines = LABELS.map do |bucket, label|
       picks = main[bucket].sort

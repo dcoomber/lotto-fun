@@ -8,9 +8,10 @@ module Regions
     HISTORY_URL = 'https://www.national-lottery.co.uk/results/%s/draw-history'.freeze
 
     GAMES = [
-      { name: 'Lotto', id: 'lotto', balls: 6, pool: 1..59 },
+      { name: 'Lotto', id: 'lotto', balls: 6, pool: 1..59,
+        special: 'bonus', special_balls: 1, special_pool: 1..59, predict_special: false },
       { name: 'EuroMillions', id: 'euromillions', balls: 5, pool: 1..50,
-        special: 'lucky stars', special_balls: 2, special_pool: 1..12 }
+        special: 'lucky stars', special_balls: 2, special_pool: 1..12, predict_special: true }
     ].freeze
 
     # The page's data is a stream of JSON strings, pushed by a series of script tags.
@@ -40,9 +41,9 @@ module Regions
     def self.parse_draw(game, result)
       numbers = result['drawnNumbers'] || {}
 
-      numbers.values_at('drawnNumbers', 'drawnNumbersAdditional').compact.map do |round|
-        # The secondary numbers are the lucky stars or, for Lotto, the bonus ball, which is ignored.
-        Draw.build(game, result['drawNo'], round['primaryNumbers'], game[:special] ? round['secondaryNumbers'] : [])
+      numbers.values_at('drawnNumbers', 'drawnNumbersAdditional').compact.map.with_index(1) do |balls, round|
+        Draw.build(game, number: result['drawNo'], date: result['drawDate'].to_s[0, 10], round: round,
+                         main: balls['primaryNumbers'], special: balls['secondaryNumbers'])
       end
     end
     private_class_method :parse_draw

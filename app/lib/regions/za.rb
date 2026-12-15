@@ -16,8 +16,10 @@ module Regions
     PAGE_SIZE = 500
 
     GAMES = [
-      { name: 'Lotto', id: 11101, balls: 6, pool: 1..52 },
-      { name: 'Powerball', id: 11201, balls: 5, pool: 1..50, special: 'powerball', special_balls: 1, special_pool: 1..16 }
+      { name: 'Lotto', id: 11101, balls: 6, pool: 1..52,
+        special: 'bonus', special_balls: 1, special_pool: 1..52, predict_special: false },
+      { name: 'Powerball', id: 11201, balls: 5, pool: 1..50,
+        special: 'powerball', special_balls: 1, special_pool: 1..16, predict_special: true }
     ].freeze
 
     def self.fetch_history(game)
@@ -56,10 +58,10 @@ module Regions
     end
     private_class_method :request_body
 
-    # The last number is the powerball or, for Lotto, the bonus ball, which is ignored.
+    # The last number is the powerball or bonus ball.
     def self.parse_draw(game, row)
       *main, last = Array(row['winNumList']).map { |number| Integer(number.to_s, 10, exception: false) }
-      Draw.build(game, row['wagerIssue'], main, game[:special] ? [last] : [])
+      Draw.build(game, number: row['wagerIssue'], date: row['drawTime'].to_s[0, 10], main: main, special: [last])
     end
     private_class_method :parse_draw
   end
