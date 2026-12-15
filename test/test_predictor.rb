@@ -12,7 +12,7 @@ class TestPredictor < Minitest::Test
   ].freeze
 
   def test_reports_each_bucket
-    report = Predictor.report({ name: 'Lotto', balls: 2 }, HISTORY, 1)
+    report = Predictor.report({ name: 'Lotto', balls: 2, pool: [3, 7, 9] }, HISTORY, 1)
 
     assert_equal <<~REPORT.chomp, report
       Lotto predictions for 1 draw(s)
@@ -25,11 +25,17 @@ class TestPredictor < Minitest::Test
   end
 
   def test_reports_the_special_ball_separately
-    report = Predictor.report({ name: 'Powerball', balls: 2, special: 'powerball' }, HISTORY, 1)
+    report = Predictor.report({ name: 'Powerball', balls: 2, pool: [3, 7, 9], special: 'powerball', special_pool: [1, 2, 4] }, HISTORY, 1)
 
     assert_includes report, 'Most probable:   [3, 7, "powerball: 4"]'
     assert_includes report, 'Median probable: [3, 7, "powerball: 1"]'
     assert_includes report, 'Least probable:  [3, 9, "powerball: 2"]'
     assert_includes report, 'Mix probable:    [3, 7, "powerball: 4"]'
+  end
+
+  def test_undrawn_special_ball_is_least_probable
+    game = { name: 'Powerball', balls: 2, pool: [3, 7, 9], special: 'powerball', special_pool: 1..4 }
+
+    assert_includes Predictor.report(game, HISTORY, 10), 'Least probable:  [3, 9, "powerball: 3"]'
   end
 end

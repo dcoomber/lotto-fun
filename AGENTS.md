@@ -43,7 +43,7 @@ GitHub Actions runs the suite on pull requests (`.github/workflows/test.yml`). T
 - `app/lib/cli.rb` - parses arguments, looks the region up in `CLI::REGIONS` and reports each of its games. A game that fails raises `HistoryError`, which is printed without stopping the other games (exit status 1). Bad arguments exit with 2.
 - `app/lib/regions/za.rb` - the South African games and how to fetch them. `fetch_history(game)` POSTs JSON to the undocumented endpoint behind the site's Results page; `parse_history` turns the response into rows with `ball1`..`ballN` keys (plus `powerball` for Powerball).
 - `app/lib/predictor.rb` - formats the predictions for one game. A separately drawn ball (`:special`) gets its own frequency/probability pass.
-- `app/lib/lottery_analyzer.rb` - `LotteryAnalyzer.analyze_draws` tallies ball frequency across draws and returns a hash of ball → binomial probability, sorted descending; `generate_predictions` slices that sorted key list into `:most`, `:median`, `:least`, and `:mix` picks.
+- `app/lib/lottery_analyzer.rb` - `LotteryAnalyzer.analyze_draws` tallies ball frequency across draws and returns a hash of every ball in the pool → probability of being drawn at least once (one minus the binomial probability of zero hits), most frequent first, ties by ball number. The order, and so the picks, are the same for any number of draws; `generate_predictions` slices that sorted key list into `:most`, `:median`, `:least`, and `:mix` picks.
 - `app/lib/stats.rb` - `Stats.binomial_probability(hit_rate, number_of_draws, probability)`.
 
 To add a region, create a module in `app/lib/regions/` with a `GAMES` list and a `fetch_history(game)` that returns the same row format, then register it in `CLI::REGIONS`.

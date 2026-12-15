@@ -36,6 +36,10 @@ The odds of winning the South African Powerball jackpot are quite low, at 1 in 3
 
 Only draws from June 2026 onwards are used.  That is when the current operator took over and changed the numbers in play (Lotto went from 58 numbers to 52 and the second Powerball drum from 20 to 16), so older draws aren't comparable.
 
+### How the numbers are ranked
+
+Each number is ranked by the probability of it being drawn at least once in the given number of draws, based on how often it has been drawn before.  Numbers that haven't been drawn yet rank last.  More draws raise every probability but never change the order, so the predictions are the same for any number of draws.
+
 ## Using the scripts
 
 ```shell
@@ -61,17 +65,17 @@ ruby app/bin/predict.rb za 5
 ```
 Lotto predictions for 10 draw(s)
 ======================================================
-Most probable:   [2, 3, 11, 28, 35, 39]
-Median probable: [12, 14, 15, 29, 45, 52]
-Least probable:  [8, 24, 27, 37, 46, 47]
-Mix probable:    [2, 12, 24, 27, 28, 52]
+Most probable:   [8, 10, 19, 24, 46, 47]
+Median probable: [2, 3, 4, 44, 48, 52]
+Least probable:  [1, 27, 33, 37, 45, 49]
+Mix probable:    [1, 2, 10, 24, 49, 52]
 
 Powerball predictions for 10 draw(s)
 ======================================================
-Most probable:   [3, 8, 26, 34, 46, "powerball: 4"]
-Median probable: [15, 24, 30, 33, 37, "powerball: 16"]
-Least probable:  [1, 11, 35, 40, 41, "powerball: 8"]
-Mix probable:    [11, 24, 34, 37, 46, "powerball: 4"]
+Most probable:   [4, 9, 21, 38, 40, "powerball: 4"]
+Median probable: [12, 22, 26, 34, 46, "powerball: 12"]
+Least probable:  [1, 11, 35, 41, 48, "powerball: 14"]
+Mix probable:    [4, 9, 34, 41, 46, "powerball: 4"]
 ```
 
 ## Running the tests

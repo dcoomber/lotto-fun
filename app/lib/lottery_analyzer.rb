@@ -2,37 +2,21 @@
 require_relative 'stats.rb'
 
 module LotteryAnalyzer
-  def self.analyze_draws(data, num_balls, number_of_draws)
-    draw_summary = { 'draw_count' => 0, 'ball_summary' => {} }
-    
-    return {} if data.nil? || !data.is_a?(Array) || data.empty?
-    
-    data.each do |draw|
-      next unless draw.is_a?(Hash)
-      
-      draw_summary['draw_count'] += 1
-      (1..num_balls).each do |ball|
-        ball_value = draw["ball#{ball}"]
-        next if ball_value.nil?
-        
-        draw_summary['ball_summary'][ball_value] ||= 0
-        draw_summary['ball_summary'][ball_value] += 1
-      end
+  # Returns each ball in the pool => the probability of it being drawn at least
+  # once in the next number_of_draws draws, most frequently drawn first.
+  def self.analyze_draws(data, num_balls, pool, number_of_draws)
+    draws = Array(data).grep(Hash)
+    return {} if draws.empty?
+
+    tally = draws.flat_map { |draw| (1..num_balls).filter_map { |ball| draw["ball#{ball}"]&.to_i } }.tally
+
+    # Rank by frequency rather than probability, which rounds to 1.0 for large numbers of draws.
+    pool.sort_by { |ball| [-tally.fetch(ball, 0), ball] }.to_h do |ball|
+      frequency = tally.fetch(ball, 0).to_f / draws.size
+      [ball, 1 - Stats.binomial_probability(0, number_of_draws, frequency)]
     end
-    
-    return {} if draw_summary['draw_count'] == 0
-    
-    # Calculate probabilities
-    draw_probability = {}
-    hit_rate = 1
-    draw_summary['ball_summary'].each do |ball, draws|
-      probability = draws.to_f / draw_summary['draw_count'].to_f
-      draw_probability[ball.to_i] = Stats.binomial_probability(hit_rate, number_of_draws, probability)
-    end
-    
-    draw_probability.sort_by { |_ball, prob| -prob }.to_h
   end
-  
+
   def self.generate_predictions(draw_probability, num_picks)
     return { most: [], median: [], least: [], mix: [] } if draw_probability.empty?
     
