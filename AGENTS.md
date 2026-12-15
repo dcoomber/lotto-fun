@@ -16,7 +16,7 @@ docker compose run --rm app za
 docker compose run --rm app uk
 ```
 
-Or directly with Ruby (~> 3.3):
+Or directly with Ruby (~> 3.4):
 
 ```shell
 ruby app/bin/predict.rb za
@@ -26,7 +26,7 @@ The South African lottery site returns HTTP 403 outside South Africa, so live ru
 
 ## Testing
 
-Minitest (standard library) tests live in `test/`, covering everything except the HTTP request itself. Region parsers are tested against saved draw data in `test/fixtures/<region>/`, trimmed to a few draws. A `.ruby-version` pins 3.3.5 for rbenv.
+Minitest (standard library) tests live in `test/`, covering everything except the HTTP request itself. Region parsers are tested against saved draw data in `test/fixtures/<region>/`, trimmed to a few draws. A `.ruby-version` pins 3.4.13 for rbenv.
 
 ```shell
 rake test                             # whole suite

@@ -61,7 +61,7 @@ docker compose run --rm app uk
 
 The argument is the region.
 
-To run it without Docker (requires Ruby ~> 3.3):
+To run it without Docker (requires Ruby ~> 3.4):
 
 ```shell
 ruby app/bin/predict.rb za
@@ -109,7 +109,7 @@ Mix probable:    [4, 11, 23, 39, 48, "lucky stars: 2, 10"]
 
 The code is covered by a [Minitest](https://github.com/minitest/minitest) suite in `test/`.  Minitest and Rake ship with Ruby, so no gem installation is needed.  The tests use saved lottery results, so they don't need a network connection or a VPN.
 
-To run the tests locally (requires Ruby ~> 3.3; a `.ruby-version` is provided for rbenv):
+To run the tests locally (requires Ruby ~> 3.4; a `.ruby-version` is provided for rbenv):
 
 ```shell
 rake test
