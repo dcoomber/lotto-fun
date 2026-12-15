@@ -4,18 +4,18 @@ require_relative '../app/lib/regions/za'
 class TestZA < Minitest::Test
   LOTTO, POWERBALL = Regions::ZA::GAMES
 
-  def test_parses_lotto_draws_without_the_bonus_ball
+  def test_parses_lotto_draws
     history = Regions::ZA.parse_history(LOTTO, fixture('za/lotto.json'))
 
     assert_equal 4, history.size
-    assert_equal Draw.new([26, 52, 16, 12, 15, 29], []), history.first
+    assert_equal Draw.new(2706, '2026-12-12', 1, [26, 52, 16, 12, 15, 29], [41]), history.first
   end
 
-  def test_parses_powerball_draws_with_the_powerball
+  def test_parses_powerball_draws
     history = Regions::ZA.parse_history(POWERBALL, fixture('za/powerball.json'))
 
     assert_equal 4, history.size
-    assert_equal Draw.new([38, 25, 26, 46, 49], [10]), history.first
+    assert_equal Draw.new(1780, '2026-12-11', 1, [38, 25, 26, 46, 49], [10]), history.first
   end
 
   def test_skips_draws_without_results
@@ -36,6 +36,14 @@ class TestZA < Minitest::Test
   def test_rejects_the_wrong_number_of_balls
     assert_history_error(/unexpected numbers/) do
       Regions::ZA.parse_history(LOTTO, response([{ 'winNumList' => %w[1 2 3 4 5 6] }]))
+    end
+  end
+
+  def test_rejects_draws_without_a_number_or_date
+    [{ 'wagerIssue' => nil }, { 'drawTime' => nil }, { 'drawTime' => '12/12/2026' }].each do |missing|
+      assert_history_error(/unexpected draw number, date or round/) do
+        Regions::ZA.parse_history(LOTTO, response([{ 'winNumList' => %w[1 2 3 4 5 6 7] }.merge(missing)]))
+      end
     end
   end
 
@@ -65,6 +73,7 @@ class TestZA < Minitest::Test
   end
 
   def response(rows, total: rows.size)
+    rows = rows.map { |row| { 'wagerIssue' => 1, 'drawTime' => '2026-12-12T19:00:00Z' }.merge(row) }
     JSON.generate('code' => 0, 'data' => { 'total' => total, 'list' => rows })
   end
 end

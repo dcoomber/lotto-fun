@@ -4,19 +4,19 @@ require_relative '../app/lib/regions/uk'
 class TestUK < Minitest::Test
   LOTTO, EUROMILLIONS = Regions::UK::GAMES
 
-  def test_counts_both_lotto_rounds_without_the_bonus_balls
+  def test_counts_both_lotto_rounds
     history = Regions::UK.parse_history(LOTTO, fixture('uk/lotto.html'))
 
     assert_equal 6, history.size
-    assert_equal Draw.new([11, 15, 21, 25, 38, 52], []), history[0]
-    assert_equal Draw.new([4, 28, 32, 48, 50, 55], []), history[1]
+    assert_equal Draw.new(3232, '2026-12-12', 1, [11, 15, 21, 25, 38, 52], [45]), history[0]
+    assert_equal Draw.new(3232, '2026-12-12', 2, [4, 28, 32, 48, 50, 55], [11]), history[1]
   end
 
-  def test_parses_euromillions_draws_with_the_lucky_stars
+  def test_parses_euromillions_draws
     history = Regions::UK.parse_history(EUROMILLIONS, fixture('uk/euromillions.html'))
 
     assert_equal 3, history.size
-    assert_equal Draw.new([11, 19, 25, 43, 50], [2, 6]), history.first
+    assert_equal Draw.new(2007, '2026-12-15', 1, [11, 19, 25, 43, 50], [2, 6]), history.first
   end
 
   def test_skips_draws_without_results
@@ -53,7 +53,7 @@ class TestUK < Minitest::Test
 
   def result(primary, secondary = [7])
     numbers = { 'primaryNumbers' => primary, 'secondaryNumbers' => secondary }
-    { 'drawNo' => 1, 'drawnNumbers' => { 'drawnNumbers' => numbers, 'drawnNumbersAdditional' => nil } }
+    { 'drawNo' => 1, 'drawDate' => '2026-12-12T20:00:00.000Z', 'drawnNumbers' => { 'drawnNumbers' => numbers, 'drawnNumbersAdditional' => nil } }
   end
 
   def page(results)

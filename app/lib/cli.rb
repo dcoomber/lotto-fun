@@ -1,3 +1,4 @@
+require_relative 'draw_store'
 require_relative 'history_error'
 require_relative 'predictor'
 require_relative 'regions/uk'
@@ -6,13 +7,15 @@ require_relative 'regions/za'
 module CLI
   REGIONS = { 'uk' => Regions::UK, 'za' => Regions::ZA }.freeze
 
+  DATA_DIR = File.expand_path('../../data', __dir__)
+
   USAGE = "Usage: predict.rb REGION\n" \
           "  REGION  one of: #{REGIONS.keys.join(', ')}".freeze
 
   # Returns the process exit status.
-  def self.run(args, out: $stdout, err: $stderr)
-    region_name, *extra = args
-    region = REGIONS[region_name.to_s.downcase]
+  def self.run(args, out: $stdout, err: $stderr, data_dir: DATA_DIR)
+    region_name, *extra = args.map(&:downcase)
+    region = REGIONS[region_name]
 
     if region.nil? || extra.any?
       err.puts "Error: Unknown region '#{region_name}'" if region_name && region.nil?
@@ -21,17 +24,33 @@ module CLI
     end
 
     # One game failing should not hide the predictions for the others.
-    results = region::GAMES.map { |game| predict(region, game, out, err) }
+    results = region::GAMES.map do |game|
+      store = DrawStore.new(File.join(data_dir, region_name, "#{game[:name].downcase}.csv"), game)
+      predict(region, game, store, out, err)
+    end
     results.all? ? 0 : 1
   end
 
-  def self.predict(region, game, out, err)
-    history = region.fetch_history(game)
-    out.puts '', Predictor.report(game, history)
+  def self.predict(region, game, store, out, err)
+    update(region, game, store, err)
+    out.puts '', Predictor.report(game, store.draws)
     true
   rescue HistoryError => e
     err.puts "Error: #{game[:name]}: #{e.message}"
     false
   end
   private_class_method :predict
+
+  # Saves the latest draws. If the site is unreachable, the saved draws have to do.
+  def self.update(region, game, store, err)
+    added = store.add(region.fetch_history(game))
+    err.puts "#{game[:name]}: saved #{added} new result(s)" if added.positive?
+  rescue UnreachableError => e
+    latest = store.draws.last
+    raise unless latest
+
+    err.puts "Warning: #{game[:name]}: #{e.message}"
+    err.puts "Warning: #{game[:name]}: using saved draws up to #{latest.date}"
+  end
+  private_class_method :update
 end

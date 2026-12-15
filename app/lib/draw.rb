@@ -1,13 +1,16 @@
+require 'date'
 require_relative 'history_error'
 
-# The numbers from one draw (or one round of a draw). special is empty for
-# games without separately drawn balls.
-Draw = Struct.new(:main, :special) do
+# One draw, or one round of a draw for games with several rounds. date is an ISO
+# 8601 string, and special holds the separately drawn balls.
+Draw = Struct.new(:number, :date, :round, :main, :special) do
   # Out of range numbers mean that a game's rules have changed, which would skew the predictions.
-  def self.build(game, id, main, special = [])
-    draw = new(main, special)
-    valid = fits?(main, game[:balls], game[:pool]) && fits?(special, game[:special_balls] || 0, game[:special_pool])
-    raise HistoryError, "unexpected numbers in draw #{id}: #{draw.to_a}" unless valid
+  def self.build(game, number:, date:, main:, special:, round: 1)
+    draw = new(number, date, round, main, special)
+    unless fits?(main, game[:balls], game[:pool]) && fits?(special, game[:special_balls], game[:special_pool])
+      raise HistoryError, "unexpected numbers in draw #{number}: #{[main, special]}"
+    end
+    raise HistoryError, "unexpected draw number, date or round: #{[number, date, round]}" unless identified?(draw)
 
     draw
   end
@@ -16,4 +19,11 @@ Draw = Struct.new(:main, :special) do
     numbers.is_a?(Array) && numbers.size == count && numbers.all? { |number| pool.cover?(number) }
   end
   private_class_method :fits?
+
+  def self.identified?(draw)
+    draw.number.is_a?(Integer) && draw.round.is_a?(Integer) && Date.iso8601(draw.date).iso8601 == draw.date
+  rescue Date::Error, TypeError
+    false
+  end
+  private_class_method :identified?
 end

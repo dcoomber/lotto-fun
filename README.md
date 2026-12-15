@@ -19,7 +19,7 @@ Maybe I'll buy a few tickets and track the success of the predictions.  Maybe I 
 | South Africa | `za`     | Lotto, Powerball    |
 | UK           | `uk`     | Lotto, EuroMillions |
 
-The South African lottery website only works from a South African IP address, so you need a VPN if you are elsewhere.  The UK website has worked from both the UK and South Africa.
+The South African lottery website only works from a South African IP address, so you need a VPN to fetch new draws if you are elsewhere.  Without one, the saved draws are used.  The UK website has worked from both the UK and South Africa.
 
 ### South African Lotto
 
@@ -43,7 +43,11 @@ EuroMillions draws five main numbers from a pool of 50 and two "Lucky Stars" fro
 
 ### Draw history
 
-For the UK, the draws from the previous 180 days are used, which is all that the results pages show.  Both rounds of each Lotto draw count.
+Every draw is saved in [data](./data), with one CSV file per game.  Each run fetches the latest draws, adds any new ones to the files and makes its predictions from everything saved.  If a lottery website can't be reached, the saved draws are used on their own.
+
+Commit the files after a run to keep the new draws.  The UK website only shows the previous 180 days, so run it more often than that to avoid gaps.
+
+For the UK, the saved draws start in June 2026.  Both rounds of each Lotto draw count.
 
 For South Africa, only draws from June 2026 onwards are used.  That is when the current operator took over and changed the numbers in play (Lotto went from 58 numbers to 52 and the second Powerball drum from 20 to 16), so older draws aren't comparable.
 
@@ -107,7 +111,7 @@ Mix probable:    [4, 11, 23, 39, 48, "lucky stars: 2, 10"]
 
 ## Running the tests
 
-The code is covered by a [Minitest](https://github.com/minitest/minitest) suite in `test/`.  Minitest and Rake ship with Ruby, so no gem installation is needed.  The tests use saved lottery results, so they don't need a network connection or a VPN.
+The code is covered by a [Minitest](https://github.com/minitest/minitest) suite in `test/`.  Minitest and Rake ship with Ruby, so no gem installation is needed.  The tests use sample lottery results, so they don't need a network connection or a VPN.
 
 To run the tests locally (requires Ruby ~> 3.4; a `.ruby-version` is provided for rbenv):
 

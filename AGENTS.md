@@ -22,7 +22,9 @@ Or directly with Ruby (~> 3.4):
 ruby app/bin/predict.rb za
 ```
 
-The South African lottery site returns HTTP 403 outside South Africa, so live runs need a VPN. The UK site has worked from both countries. The tests never use the network.
+Each run adds new draws to `data/<region>/<game>.csv`, which is committed to git. Don't edit those files by hand.
+
+The South African lottery site returns HTTP 403 outside South Africa, so fetching new draws needs a VPN; otherwise the saved draws are used. The UK site has worked from both countries. The tests never use the network.
 
 ## Testing
 
@@ -39,13 +41,14 @@ GitHub Actions runs the suite in Docker on pull requests (`.github/workflows/tes
 ## Architecture
 
 - `app/bin/predict.rb` - entry point, a thin wrapper around `CLI.run`.
-- `app/lib/cli.rb` - parses arguments, looks the region up in `CLI::REGIONS` and reports each of its games. A game that fails raises `HistoryError`, which is printed without stopping the other games (exit status 1). Bad arguments exit with 2.
+- `app/lib/cli.rb` - parses arguments, looks the region up in `CLI::REGIONS` and reports each of its games. Each game's latest draws are fetched and saved, then the predictions are made from every saved draw. `UnreachableError` falls back to the saved draws with a warning. Any other `HistoryError` is printed without stopping the other games (exit status 1). Bad arguments exit with 2.
 - `app/lib/regions/` - one module per region with its `GAMES` and `fetch_history(game)`, which returns an array of `Draw`s. `parse_history` does the parsing, separately from the request so that it can be tested.
   - `za.rb` POSTs JSON to the undocumented endpoint behind the site's Results page.
   - `uk.rb` GETs the draw history page and reads the JSON embedded in its script tags (Next.js page data), not the HTML. Each Lotto draw has two rounds, which become two `Draw`s.
-- `app/lib/http.rb` - `HTTP.fetch` sends a request and turns every failure into a `HistoryError`.
-- `app/lib/draw.rb` - the `main` and `special` numbers of one draw. `Draw.build` rejects numbers that don't fit the game, so a rule change fails loudly instead of skewing the predictions.
-- `app/lib/predictor.rb` - formats the predictions for one game. Separately drawn balls (`:special`, e.g. the powerball or lucky stars) are ranked on their own.
+- `app/lib/http.rb` - `HTTP.fetch` sends a request and turns every failure into an `UnreachableError`.
+- `app/lib/draw_store.rb` - `DrawStore` reads and adds to a game's CSV file, oldest draw first. It never changes a saved draw: if the site disagrees with the file, it raises a `HistoryError`.
+- `app/lib/draw.rb` - the number, date, round and balls (`main` and `special`) of one draw. `Draw.build` rejects numbers that don't fit the game, so a rule change fails loudly instead of skewing the predictions.
+- `app/lib/predictor.rb` - formats the predictions for one game. Separately drawn balls (`:special`) are ranked on their own, and left out if players don't pick them (`predict_special: false`, e.g. the bonus ball).
 - `app/lib/lottery_analyzer.rb` - `LotteryAnalyzer.rank_balls` returns every ball in the pool, most frequently drawn first, ties by ball number; `generate_predictions` slices that list into `:most`, `:median`, `:least`, and `:mix` picks.
 
 To add a region, create a module in `app/lib/regions/` with a `GAMES` list and a `fetch_history(game)`, then register it in `CLI::REGIONS`.

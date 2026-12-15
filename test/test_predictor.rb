@@ -4,13 +4,13 @@ require_relative '../app/lib/predictor'
 
 class TestPredictor < Minitest::Test
   HISTORY = [
-    Draw.new([7, 3], [4, 1]),
-    Draw.new([7, 3], [4, 1]),
-    Draw.new([7, 9], [4, 2])
+    Draw.new(1, '2026-12-01', 1, [7, 3], [4, 1]),
+    Draw.new(2, '2026-12-02', 1, [7, 3], [4, 1]),
+    Draw.new(3, '2026-12-03', 1, [7, 9], [4, 2])
   ].freeze
 
   def test_reports_each_bucket
-    report = Predictor.report({ name: 'Lotto', balls: 2, pool: [3, 7, 9] }, HISTORY)
+    report = Predictor.report({ name: 'Lotto', balls: 2, pool: [3, 7, 9], special: 'bonus', predict_special: false }, HISTORY)
 
     assert_equal <<~REPORT.chomp, report
       Lotto predictions
@@ -23,7 +23,8 @@ class TestPredictor < Minitest::Test
   end
 
   def test_reports_a_single_special_ball
-    game = { name: 'Powerball', balls: 2, pool: [3, 7, 9], special: 'powerball', special_balls: 1, special_pool: 1..5 }
+    game = { name: 'Powerball', balls: 2, pool: [3, 7, 9], special: 'powerball',
+             special_balls: 1, special_pool: 1..5, predict_special: true }
     report = Predictor.report(game, HISTORY)
 
     assert_includes report, 'Most probable:   [3, 7, "powerball: 4"]'
@@ -33,7 +34,8 @@ class TestPredictor < Minitest::Test
   end
 
   def test_reports_several_special_balls
-    game = { name: 'EuroMillions', balls: 2, pool: [3, 7, 9], special: 'lucky stars', special_balls: 2, special_pool: 1..5 }
+    game = { name: 'EuroMillions', balls: 2, pool: [3, 7, 9], special: 'lucky stars',
+             special_balls: 2, special_pool: 1..5, predict_special: true }
     report = Predictor.report(game, HISTORY)
 
     assert_includes report, 'Most probable:   [3, 7, "lucky stars: 1, 4"]'
