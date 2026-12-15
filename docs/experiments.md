@@ -1,5 +1,7 @@
 # Experiments
 
+> The 2023 experiments used an earlier ranking method, and Powerball's second drum had 20 numbers instead of 16.  Their results aren't directly comparable with predictions made now.
+
 The experiments below are listed in reverse chronological order.
 
 ## Summary
