@@ -1,0 +1,48 @@
+{
+  "code": 0,
+  "data": {
+    "total": 4,
+    "pages": 1,
+    "pageSize": 500,
+    "list": [
+      {
+        "gameId": 11201,
+        "winPoolId": 100,
+        "plusFlag": 0,
+        "winPoolName": "PowerBall",
+        "wagerIssue": 1780,
+        "drawTime": "2026-12-11T19:00:00Z",
+        "winNumList": ["38", "25", "26", "46", "49", "10"]
+      },
+      {
+        "gameId": 11201,
+        "winPoolId": 100,
+        "plusFlag": 0,
+        "winPoolName": "PowerBall",
+        "wagerIssue": 1779,
+        "drawTime": "2026-12-08T19:00:00Z",
+        "winNumList": ["21", "8", "38", "15", "22", "12"]
+      },
+      {
+        "gameId": 11201,
+        "winPoolId": 100,
+        "plusFlag": 0,
+        "winPoolName": "PowerBall",
+        "wagerIssue": 1778,
+        "drawTime": "2026-12-04T19:00:00Z",
+        "winNumList": ["21", "46", "4", "15", "39", "16"]
+      },
+      {
+        "gameId": 11201,
+        "winPoolId": 100,
+        "plusFlag": 0,
+        "winPoolName": "PowerBall",
+        "wagerIssue": 1777,
+        "drawTime": "2026-12-01T19:00:00Z",
+        "winNumList": ["12", "19", "13", "31", "43", "6"]
+      }
+    ]
+  },
+  "msg": "ok",
+  "r": true
+}
