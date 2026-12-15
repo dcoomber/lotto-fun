@@ -33,7 +33,7 @@ ruby -Itest test/test_cli.rb          # single file
 docker compose run --rm test          # in Docker
 ```
 
-GitHub Actions runs the suite on pull requests (`.github/workflows/test.yml`). There is no linter configured.
+GitHub Actions runs the suite in Docker on pull requests (`.github/workflows/test.yml`). There is no linter configured.
 
 ## Architecture
 
