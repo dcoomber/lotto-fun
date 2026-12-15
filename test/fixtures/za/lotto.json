@@ -1,0 +1,48 @@
+{
+  "code": 0,
+  "data": {
+    "total": 4,
+    "pages": 1,
+    "pageSize": 500,
+    "list": [
+      {
+        "gameId": 11101,
+        "winPoolId": 100,
+        "plusFlag": 0,
+        "winPoolName": "LOTTO",
+        "wagerIssue": 2706,
+        "drawTime": "2026-12-12T19:00:00Z",
+        "winNumList": ["26", "52", "16", "12", "15", "29", "41"]
+      },
+      {
+        "gameId": 11101,
+        "winPoolId": 100,
+        "plusFlag": 0,
+        "winPoolName": "LOTTO",
+        "wagerIssue": 2705,
+        "drawTime": "2026-12-09T19:00:00Z",
+        "winNumList": ["38", "9", "44", "6", "1", "46", "12"]
+      },
+      {
+        "gameId": 11101,
+        "winPoolId": 100,
+        "plusFlag": 0,
+        "winPoolName": "LOTTO",
+        "wagerIssue": 2704,
+        "drawTime": "2026-12-05T19:00:00Z",
+        "winNumList": ["40", "48", "35", "31", "46", "42", "39"]
+      },
+      {
+        "gameId": 11101,
+        "winPoolId": 100,
+        "plusFlag": 0,
+        "winPoolName": "LOTTO",
+        "wagerIssue": 2703,
+        "drawTime": "2026-12-02T19:00:00Z",
+        "winNumList": ["47", "16", "52", "40", "20", "17", "21"]
+      }
+    ]
+  },
+  "msg": "ok",
+  "r": true
+}

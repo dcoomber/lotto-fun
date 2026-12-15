@@ -1,50 +1,22 @@
 # Common lottery analysis logic
-require_relative 'stats.rb'
-
 module LotteryAnalyzer
-  def self.analyze_draws(data, num_balls, number_of_draws)
-    draw_summary = { 'draw_count' => 0, 'ball_summary' => {} }
-    
-    return {} if data.nil? || !data.is_a?(Array) || data.empty?
-    
-    data.each do |draw|
-      next unless draw.is_a?(Hash)
-      
-      draw_summary['draw_count'] += 1
-      (1..num_balls).each do |ball|
-        ball_value = draw["ball#{ball}"]
-        next if ball_value.nil?
-        
-        draw_summary['ball_summary'][ball_value] ||= 0
-        draw_summary['ball_summary'][ball_value] += 1
-      end
-    end
-    
-    return {} if draw_summary['draw_count'] == 0
-    
-    # Calculate probabilities
-    draw_probability = {}
-    hit_rate = 1
-    draw_summary['ball_summary'].each do |ball, draws|
-      probability = draws.to_f / draw_summary['draw_count'].to_f
-      draw_probability[ball.to_i] = Stats.binomial_probability(hit_rate, number_of_draws, probability)
-    end
-    
-    draw_probability.sort_by { |_ball, prob| -prob }.to_h
+  # Returns every ball in the pool, most frequently drawn first, ties by ball number.
+  def self.rank_balls(numbers, pool)
+    tally = numbers.tally
+    pool.sort_by { |ball| [-tally.fetch(ball, 0), ball] }
   end
-  
-  def self.generate_predictions(draw_probability, num_picks)
-    return { most: [], median: [], least: [], mix: [] } if draw_probability.empty?
+
+  def self.generate_predictions(ranked_balls, num_picks)
+    return { most: [], median: [], least: [], mix: [] } if ranked_balls.empty?
+
+    most_probable = ranked_balls.first(num_picks)
     
-    sorted_keys = draw_probability.keys
-    most_probable = sorted_keys.first(num_picks)
-    
-    median_index = sorted_keys.size / 2
+    median_index = ranked_balls.size / 2
     median_range_start = [median_index - (num_picks / 2), 0].max
-    median_range_end = [median_range_start + num_picks - 1, sorted_keys.size - 1].min
-    median_probable = sorted_keys[median_range_start..median_range_end] || []
+    median_range_end = [median_range_start + num_picks - 1, ranked_balls.size - 1].min
+    median_probable = ranked_balls[median_range_start..median_range_end] || []
     
-    least_probable = sorted_keys.last(num_picks)
+    least_probable = ranked_balls.last(num_picks)
     
     # Safe array slicing for mix
     most_slice = most_probable.length >= 4 ? most_probable[2..3] : most_probable.last(2)
