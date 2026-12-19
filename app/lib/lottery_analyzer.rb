@@ -23,7 +23,13 @@ module LotteryAnalyzer
     median_slice = median_drawn.length >= 4 ? median_drawn[2..3] : median_drawn.last(2)
     least_slice = least_drawn.length >= 4 ? least_drawn[2..3] : least_drawn.last(2)
     
-    mix = (most_slice + median_slice + least_slice).uniq.first(num_picks)
+    mix = if num_picks < 3
+            # Too few picks to cover all three, e.g. a powerball. Start with the least
+            # drawn, as a mix of five main numbers has one fewer of those.
+            [least_drawn.last, most_drawn.first].uniq.first(num_picks)
+          else
+            (most_slice + median_slice + least_slice).uniq.first(num_picks)
+          end
     
     {
       most: most_drawn,

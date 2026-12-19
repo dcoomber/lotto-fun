@@ -18,7 +18,7 @@ class TestPredictor < Minitest::Test
       Most drawn:   [3, 7]
       Median drawn: [3, 7]
       Least drawn:  [3, 9]
-      Mix:          [3, 7]
+      Mix:          [7, 9]
     REPORT
   end
 
@@ -30,7 +30,7 @@ class TestPredictor < Minitest::Test
     assert_includes report, 'Most drawn:   [3, 7, "powerball: 4"]'
     assert_includes report, 'Median drawn: [3, 7, "powerball: 2"]'
     assert_includes report, 'Least drawn:  [3, 9, "powerball: 5"]'
-    assert_includes report, 'Mix:          [3, 7, "powerball: 4"]'
+    assert_includes report, 'Mix:          [7, 9, "powerball: 5"]'
   end
 
   def test_reports_several_special_balls
@@ -40,5 +40,6 @@ class TestPredictor < Minitest::Test
 
     assert_includes report, 'Most drawn:   [3, 7, "lucky stars: 1, 4"]'
     assert_includes report, 'Least drawn:  [3, 9, "lucky stars: 3, 5"]'
+    assert_includes report, 'Mix:          [7, 9, "lucky stars: 4, 5"]'
   end
 end

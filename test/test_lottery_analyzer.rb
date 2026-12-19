@@ -45,4 +45,12 @@ class TestGeneratePredictions < Minitest::Test
 
     assert_equal predictions[:mix].uniq, predictions[:mix]
   end
+
+  def test_mix_of_one_is_the_least_drawn_ball
+    assert_equal [1], LotteryAnalyzer.generate_predictions((1..10).to_a.reverse, 1)[:mix]
+  end
+
+  def test_mix_of_two_is_the_most_and_least_drawn_balls
+    assert_equal [10, 1], LotteryAnalyzer.generate_predictions((1..10).to_a.reverse, 2)[:mix].sort.reverse
+  end
 end
