@@ -15,10 +15,10 @@ class TestPredictor < Minitest::Test
     assert_equal <<~REPORT.chomp, report
       Lotto predictions
       ======================================================
-      Most probable:   [3, 7]
-      Median probable: [3, 7]
-      Least probable:  [3, 9]
-      Mix probable:    [3, 7]
+      Most drawn:   [3, 7]
+      Median drawn: [3, 7]
+      Least drawn:  [3, 9]
+      Mix:          [3, 7]
     REPORT
   end
 
@@ -27,10 +27,10 @@ class TestPredictor < Minitest::Test
              special_balls: 1, special_pool: 1..5, predict_special: true }
     report = Predictor.report(game, HISTORY)
 
-    assert_includes report, 'Most probable:   [3, 7, "powerball: 4"]'
-    assert_includes report, 'Median probable: [3, 7, "powerball: 2"]'
-    assert_includes report, 'Least probable:  [3, 9, "powerball: 5"]'
-    assert_includes report, 'Mix probable:    [3, 7, "powerball: 4"]'
+    assert_includes report, 'Most drawn:   [3, 7, "powerball: 4"]'
+    assert_includes report, 'Median drawn: [3, 7, "powerball: 2"]'
+    assert_includes report, 'Least drawn:  [3, 9, "powerball: 5"]'
+    assert_includes report, 'Mix:          [3, 7, "powerball: 4"]'
   end
 
   def test_reports_several_special_balls
@@ -38,7 +38,7 @@ class TestPredictor < Minitest::Test
              special_balls: 2, special_pool: 1..5, predict_special: true }
     report = Predictor.report(game, HISTORY)
 
-    assert_includes report, 'Most probable:   [3, 7, "lucky stars: 1, 4"]'
-    assert_includes report, 'Least probable:  [3, 9, "lucky stars: 3, 5"]'
+    assert_includes report, 'Most drawn:   [3, 7, "lucky stars: 1, 4"]'
+    assert_includes report, 'Least drawn:  [3, 9, "lucky stars: 3, 5"]'
   end
 end
