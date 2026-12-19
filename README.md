@@ -90,17 +90,17 @@ South Africa (`za`):
 ```
 Lotto predictions
 ======================================================
-Most probable:   [8, 10, 19, 24, 46, 47]
-Median probable: [2, 3, 4, 44, 48, 52]
-Least probable:  [1, 27, 33, 37, 45, 49]
-Mix probable:    [1, 2, 10, 24, 49, 52]
+Most drawn:   [8, 10, 19, 24, 46, 47]
+Median drawn: [2, 3, 4, 44, 48, 52]
+Least drawn:  [1, 27, 33, 37, 45, 49]
+Mix:          [1, 2, 10, 24, 49, 52]
 
 Powerball predictions
 ======================================================
-Most probable:   [4, 9, 21, 38, 40, "powerball: 4"]
-Median probable: [12, 22, 26, 34, 46, "powerball: 12"]
-Least probable:  [1, 11, 35, 41, 48, "powerball: 14"]
-Mix probable:    [4, 9, 11, 34, 46, "powerball: 4"]
+Most drawn:   [4, 9, 21, 38, 40, "powerball: 4"]
+Median drawn: [12, 22, 26, 34, 46, "powerball: 12"]
+Least drawn:  [1, 11, 35, 41, 48, "powerball: 14"]
+Mix:          [4, 9, 11, 34, 46, "powerball: 4"]
 ```
 
 UK (`uk`):
@@ -108,38 +108,38 @@ UK (`uk`):
 ```
 Lotto predictions
 ======================================================
-Most probable:   [22, 32, 38, 42, 45, 54]
-Median probable: [3, 8, 14, 21, 55, 57]
-Least probable:  [1, 10, 16, 19, 36, 50]
-Mix probable:    [3, 8, 16, 32, 50, 54]
+Most drawn:   [22, 32, 38, 42, 45, 54]
+Median drawn: [3, 8, 14, 21, 55, 57]
+Least drawn:  [1, 10, 16, 19, 36, 50]
+Mix:          [3, 8, 16, 32, 50, 54]
 
 EuroMillions predictions
 ======================================================
-Most probable:   [8, 10, 37, 39, 48, "lucky stars: 2, 10"]
-Median probable: [2, 5, 11, 23, 33, "lucky stars: 4, 6"]
-Least probable:  [4, 6, 20, 40, 43, "lucky stars: 3, 7"]
-Mix probable:    [4, 11, 23, 39, 48, "lucky stars: 2, 10"]
+Most drawn:   [8, 10, 37, 39, 48, "lucky stars: 2, 10"]
+Median drawn: [2, 5, 11, 23, 33, "lucky stars: 4, 6"]
+Least drawn:  [4, 6, 20, 40, 43, "lucky stars: 3, 7"]
+Mix:          [4, 11, 23, 39, 48, "lucky stars: 2, 10"]
 
 Powerball predictions
 ======================================================
-Most probable:   [3, 4, 19, 42, 58, "powerball: 23"]
-Median probable: [2, 60, 64, 68, 69, "powerball: 1"]
-Least probable:  [52, 53, 62, 63, 66, "powerball: 26"]
-Mix probable:    [3, 19, 63, 68, 69, "powerball: 23"]
+Most drawn:   [3, 4, 19, 42, 58, "powerball: 23"]
+Median drawn: [2, 60, 64, 68, 69, "powerball: 1"]
+Least drawn:  [52, 53, 62, 63, 66, "powerball: 26"]
+Mix:          [3, 19, 63, 68, 69, "powerball: 23"]
 
 Set For Life predictions
 ======================================================
-Most probable:   [1, 4, 10, 15, 19, "life ball: 10"]
-Median probable: [12, 14, 18, 23, 26, "life ball: 3"]
-Least probable:  [8, 25, 27, 31, 44, "life ball: 2"]
-Mix probable:    [8, 10, 15, 18, 23, "life ball: 10"]
+Most drawn:   [1, 4, 10, 15, 19, "life ball: 10"]
+Median drawn: [12, 14, 18, 23, 26, "life ball: 3"]
+Least drawn:  [8, 25, 27, 31, 44, "life ball: 2"]
+Mix:          [8, 10, 15, 18, 23, "life ball: 10"]
 
 Thunderball predictions
 ======================================================
-Most probable:   [15, 16, 23, 25, 34, "thunderball: 3"]
-Median probable: [12, 21, 26, 35, 37, "thunderball: 14"]
-Least probable:  [13, 14, 22, 29, 39, "thunderball: 5"]
-Mix probable:    [13, 21, 25, 26, 34, "thunderball: 3"]
+Most drawn:   [15, 16, 23, 25, 34, "thunderball: 3"]
+Median drawn: [12, 21, 26, 35, 37, "thunderball: 14"]
+Least drawn:  [13, 14, 22, 29, 39, "thunderball: 5"]
+Mix:          [13, 21, 25, 26, 34, "thunderball: 3"]
 ```
 
 ## Running the tests

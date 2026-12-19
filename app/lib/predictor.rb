@@ -7,10 +7,10 @@ require_relative 'lottery_analyzer'
 # balls, which are only predicted if players pick them (:predict_special).
 module Predictor
   LABELS = {
-    most: 'Most probable:',
-    median: 'Median probable:',
-    least: 'Least probable:',
-    mix: 'Mix probable:'
+    most: 'Most drawn:',
+    median: 'Median drawn:',
+    least: 'Least drawn:',
+    mix: 'Mix:'
   }.freeze
 
   def self.report(game, history)
@@ -20,7 +20,7 @@ module Predictor
     lines = LABELS.map do |bucket, label|
       picks = main[bucket].sort
       picks.push("#{game[:special]}: #{special[bucket].sort.join(', ')}") if special
-      "#{label.ljust(16)} #{picks}"
+      "#{label.ljust(13)} #{picks}"
     end
 
     ["#{game[:name]} predictions", '=' * 54, *lines].join("\n")

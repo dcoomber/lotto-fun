@@ -4,7 +4,7 @@ This file provides guidance to coding agents when working with code in this repo
 
 ## What this is
 
-A small Ruby app that downloads lottery draw history and generates number "predictions" (most/median/least/mix probable) by how often each ball has been drawn. It is organised by region. The regions are South Africa (`za`: Lotto and Powerball) and the UK (`uk`: Lotto, EuroMillions, Powerball, Set For Life and Thunderball). Keep it lean: no external gems, standard library only.
+A small Ruby app that downloads lottery draw history and generates number "predictions" (most drawn, median drawn, least drawn and a mix) by how often each ball has been drawn. It is organised by region. The regions are South Africa (`za`: Lotto and Powerball) and the UK (`uk`: Lotto, EuroMillions, Powerball, Set For Life and Thunderball). Keep it lean: no external gems, standard library only.
 
 ## Running
 
