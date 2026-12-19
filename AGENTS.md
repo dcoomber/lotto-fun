@@ -4,7 +4,7 @@ This file provides guidance to coding agents when working with code in this repo
 
 ## What this is
 
-A small Ruby app that downloads lottery draw history and generates number "predictions" (most drawn, median drawn, least drawn and a mix) by how often each ball has been drawn. It is organised by region. The regions are South Africa (`za`: Lotto and Powerball) and the UK (`uk`: Lotto, EuroMillions, Powerball, Set For Life and Thunderball). Keep it lean: no external gems, standard library only.
+A small Ruby app that downloads lottery draw history and generates number "predictions" (most drawn, median drawn, least drawn, and two weighted random mixes) by how often and when each ball has been drawn. It is organised by region. The regions are South Africa (`za`: Lotto and Powerball) and the UK (`uk`: Lotto, EuroMillions, Powerball, Set For Life and Thunderball). Keep it lean: no external gems, standard library only.
 
 ## Running
 
@@ -49,7 +49,8 @@ GitHub Actions runs the suite in Docker on pull requests (`.github/workflows/tes
 - `app/lib/draw_store.rb` - `DrawStore` reads and adds to a game's CSV file, oldest draw first. It never changes a saved draw: if the site disagrees with the file, it raises a `HistoryError`.
 - `app/lib/draw.rb` - the number, date, round and balls (`main` and `special`) of one draw. `Draw.build` rejects numbers that don't fit the game, so a rule change fails loudly instead of skewing the predictions.
 - `app/lib/predictor.rb` - formats the predictions for one game. Separately drawn balls (`:special`) are ranked on their own, and left out if players don't pick them (`predict_special: false`, e.g. the bonus ball).
-- `app/lib/lottery_analyzer.rb` - `LotteryAnalyzer.rank_balls` returns every ball in the pool, most frequently drawn first, ties by ball number; `generate_predictions` slices that list into `:most`, `:median`, `:least`, and `:mix` picks.
+- `app/lib/lottery_analyzer.rb` - `LotteryAnalyzer.rank_balls` returns every ball in the pool, most frequently drawn first, ties by ball number; `generate_predictions` slices that list into `:most`, `:median` and `:least` picks.
+- `app/lib/weighted_mix.rb` - `WeightedMix.pick` makes the "older mix" and "newer mix": a raffle weighted by when each ball was common (the README explains the rules). It is seeded from the draws, so the picks only change when there is a new draw. Changing the seed or the order of the raffle changes every pick.
 
 To add a region, create a module in `app/lib/regions/` with a `GAMES` list and a `fetch_history(game)`, then register it in `CLI::REGIONS`.
 
