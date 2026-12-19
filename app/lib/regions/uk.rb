@@ -45,9 +45,13 @@ module Regions
 
     # Each Lotto draw has two rounds, the second being the "additional" numbers. Both count.
     def self.parse_draw(game, result)
-      numbers = result['drawnNumbers'] || {}
+      raise HistoryError, 'unexpected draw format' unless result.is_a?(Hash)
 
-      numbers.values_at('drawnNumbers', 'drawnNumbersAdditional').compact.map.with_index(1) do |balls, round|
+      numbers = result['drawnNumbers'] || {}
+      rounds = numbers.values_at('drawnNumbers', 'drawnNumbersAdditional').compact if numbers.is_a?(Hash)
+      raise HistoryError, 'unexpected draw format' unless rounds&.all?(Hash)
+
+      rounds.map.with_index(1) do |balls, round|
         Draw.build(game, number: result['drawNo'], date: result['drawDate'].to_s[0, 10], round: round,
                          main: balls['primaryNumbers'], special: balls['secondaryNumbers'])
       end

@@ -32,25 +32,31 @@ module CLI
   end
 
   def self.predict(region, game, store, out, err)
-    update(region, game, store, err)
+    updated = update(region, game, store, err)
+    missing = store.missing
+    err.puts "Warning: #{game[:name]}: missing draws: #{missing.join(', ')}" if missing.any?
     out.puts '', Predictor.report(game, store.draws)
-    true
+    updated
   rescue HistoryError => e
     err.puts "Error: #{game[:name]}: #{e.message}"
     false
   end
   private_class_method :predict
 
-  # Saves the latest draws. If the site is unreachable, the saved draws have to do.
+  # Saves the latest draws. If that fails, the saved draws have to do. Returns false
+  # if the failure needs attention, rather than the site just being unreachable.
   def self.update(region, game, store, err)
     added = store.add(region.fetch_history(game))
     err.puts "#{game[:name]}: saved #{added} new result(s)" if added.positive?
-  rescue UnreachableError => e
+    true
+  rescue HistoryError => e
     latest = store.draws.last
     raise unless latest
 
-    err.puts "Warning: #{game[:name]}: #{e.message}"
+    unreachable = e.is_a?(UnreachableError)
+    err.puts "#{unreachable ? 'Warning' : 'Error'}: #{game[:name]}: #{e.message}"
     err.puts "Warning: #{game[:name]}: using saved draws up to #{latest.date}"
+    unreachable
   end
   private_class_method :update
 end

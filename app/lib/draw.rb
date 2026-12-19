@@ -15,8 +15,13 @@ Draw = Struct.new(:number, :date, :round, :main, :special) do
     draw
   end
 
+  # Whether both are the same result, whatever order the balls are listed in.
+  def matches?(other)
+    [self, other].map { |draw| [draw.number, draw.date, draw.round, draw.main.sort, draw.special.sort] }.uniq.one?
+  end
+
   def self.fits?(numbers, count, pool)
-    numbers.is_a?(Array) && numbers.size == count && numbers.all? { |number| pool.cover?(number) }
+    numbers.is_a?(Array) && numbers.size == count && numbers.uniq.size == count && numbers.all? { |number| pool.cover?(number) }
   end
   private_class_method :fits?
 

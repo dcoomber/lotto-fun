@@ -49,6 +49,24 @@ class TestDrawStore < Minitest::Test
     assert_equal [FIRST], @store.draws
   end
 
+  def test_ignores_the_order_of_the_balls
+    @store.add([FIRST])
+    reordered = Draw.new(9, '2026-12-01', 1, [3, 7], [1, 4])
+
+    assert_equal 1, @store.add([reordered, SECOND])
+    assert_equal [FIRST, SECOND], @store.draws
+  end
+
+  def test_finds_missing_draws
+    assert_empty @store.missing
+
+    @store.add([FIRST, SECOND, SECOND_ROUND_TWO])
+    assert_empty @store.missing
+
+    @store.add([Draw.new(13, '2026-12-15', 1, [1, 2], [3, 5])])
+    assert_equal [11, 12], @store.missing
+  end
+
   def test_rejects_changed_draws_without_touching_the_file
     @store.add([FIRST])
     changed = FIRST.dup.tap { |draw| draw.main = [7, 4] }

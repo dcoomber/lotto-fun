@@ -71,7 +71,35 @@ class TestCLI < Minitest::Test
   def test_other_errors_are_not_hidden_by_saved_draws
     run_cli(%w[za])
 
+    online = @out.string.dup
+    @out.reopen(+'')
+
     assert_equal 1, run_cli(%w[za], failing: 'Lotto', with: HistoryError)
+    assert_equal online, @out.string
+    assert_includes @err.string, 'Error: Lotto: HTTP 403'
+    assert_includes @err.string, 'Warning: Lotto: using saved draws up to 2026-12-12'
+  end
+
+  def test_damaged_files_are_not_used
+    run_cli(%w[za])
+    File.write(File.join(@data_dir, 'za', 'lotto.csv'), "nonsense\n")
+    @out.reopen(+'')
+
+    assert_equal 1, run_cli(%w[za])
+    assert_equal ['Powerball picks'], @out.string.scan(/.* picks$/)
+    assert_match(/Error: Lotto: unexpected columns/, @err.string)
+  end
+
+  def test_warns_about_missing_draws
+    run_cli(%w[za])
+    path = File.join(@data_dir, 'za', 'lotto.csv')
+    header, oldest, *rest = File.readlines(path)
+    old = oldest.sub(/\A\d+/) { |number| (number.to_i - 3).to_s }
+    File.write(path, [header, old, oldest, *rest].join)
+
+    assert_equal 0, run_cli(%w[za])
+    number = oldest.to_i
+    assert_includes @err.string, "Warning: Lotto: missing draws: #{number - 2}, #{number - 1}"
   end
 
   private

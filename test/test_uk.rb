@@ -53,11 +53,18 @@ class TestUK < Minitest::Test
   end
 
   def test_rejects_unexpected_numbers
-    [[1, 2, 3, 4, 5, 60], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5, '6'], nil].each do |numbers|
+    [[1, 2, 3, 4, 5, 60], [1, 2, 3, 4, 5], [1, 2, 3, 4, 5, '6'], [1, 2, 3, 4, 5, 5], nil].each do |numbers|
       assert_history_error(/unexpected numbers in draw 1/) { Regions::UK.parse_history(LOTTO, page([result(numbers)])) }
     end
     assert_history_error(/unexpected numbers/) do
       Regions::UK.parse_history(EUROMILLIONS, page([result([1, 2, 3, 4, 5], [1, 13])]))
+    end
+  end
+
+  def test_rejects_unexpected_draw_formats
+    draw = result([1, 2, 3, 4, 5, 6])
+    [1, nil, draw.merge('drawnNumbers' => [1, 2]), draw.merge('drawnNumbers' => { 'drawnNumbers' => [1, 2] })].each do |bad|
+      assert_history_error(/unexpected draw format/) { Regions::UK.parse_history(LOTTO, page([bad])) }
     end
   end
 
