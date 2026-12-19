@@ -17,15 +17,15 @@ class TestCLI < Minitest::Test
 
   def test_predicts_every_south_african_game
     assert_equal 0, run_cli(%w[za])
-    assert_equal ['Lotto predictions', 'Powerball predictions'], @out.string.scan(/.* predictions$/)
+    assert_equal ['Lotto picks', 'Powerball picks'], @out.string.scan(/.* picks$/)
     refute_match(/Error|Warning/, @err.string)
   end
 
   def test_predicts_every_uk_game
     assert_equal 0, run_cli(%w[uk])
-    assert_equal ['Lotto predictions', 'EuroMillions predictions', 'Powerball predictions', 'Set For Life predictions',
-                  'Thunderball predictions'],
-                 @out.string.scan(/.* predictions$/)
+    assert_equal ['Lotto picks', 'EuroMillions picks', 'Powerball picks', 'Set For Life picks',
+                  'Thunderball picks'],
+                 @out.string.scan(/.* picks$/)
     refute_match(/Error|Warning/, @err.string)
   end
 
@@ -45,7 +45,7 @@ class TestCLI < Minitest::Test
   def test_one_failing_game_does_not_stop_the_others
     assert_equal 1, run_cli(%w[za], failing: 'Lotto')
     assert_includes @err.string, 'Error: Lotto: HTTP 403'
-    assert_includes @out.string, 'Powerball predictions'
+    assert_includes @out.string, 'Powerball picks'
   end
 
   def test_saves_new_draws_once

@@ -13,12 +13,13 @@ class TestPredictor < Minitest::Test
     report = Predictor.report({ name: 'Lotto', balls: 2, pool: [3, 7, 9], special: 'bonus', predict_special: false }, HISTORY)
 
     assert_equal <<~REPORT.chomp, report
-      Lotto predictions
+      Lotto picks
       ======================================================
       Most drawn:   [3, 7]
       Median drawn: [3, 7]
       Least drawn:  [3, 9]
-      Mix:          [3, 7]
+      Older mix:    [3, 9]
+      Newer mix:    [3, 7]
     REPORT
   end
 
@@ -30,7 +31,8 @@ class TestPredictor < Minitest::Test
     assert_includes report, 'Most drawn:   [3, 7, "powerball: 4"]'
     assert_includes report, 'Median drawn: [3, 7, "powerball: 2"]'
     assert_includes report, 'Least drawn:  [3, 9, "powerball: 5"]'
-    assert_includes report, 'Mix:          [3, 7, "powerball: 4"]'
+    assert_match(/^Older mix:    \[\d, \d, "powerball: [1-5]"\]$/, report)
+    assert_match(/^Newer mix:    \[\d, \d, "powerball: [1-5]"\]$/, report)
   end
 
   def test_reports_several_special_balls
@@ -40,5 +42,7 @@ class TestPredictor < Minitest::Test
 
     assert_includes report, 'Most drawn:   [3, 7, "lucky stars: 1, 4"]'
     assert_includes report, 'Least drawn:  [3, 9, "lucky stars: 3, 5"]'
+    assert_match(/^Older mix:    \[\d, \d, "lucky stars: [1-5], [1-5]"\]$/, report)
+    assert_match(/^Newer mix:    \[\d, \d, "lucky stars: [1-5], [1-5]"\]$/, report)
   end
 end

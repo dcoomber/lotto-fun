@@ -12,7 +12,7 @@ end
 
 class TestGeneratePredictions < Minitest::Test
   def test_empty_input_returns_empty_picks
-    expected = { most: [], median: [], least: [], mix: [] }
+    expected = { most: [], median: [], least: [] }
     assert_equal expected, LotteryAnalyzer.generate_predictions([], 6)
   end
 
@@ -24,7 +24,6 @@ class TestGeneratePredictions < Minitest::Test
     assert_equal [10, 9, 8, 7, 6, 5], predictions[:most]
     assert_equal [8, 7, 6, 5, 4, 3], predictions[:median]
     assert_equal [6, 5, 4, 3, 2, 1], predictions[:least]
-    assert_equal [8, 7, 6, 5, 4, 3], predictions[:mix]
   end
 
   def test_never_picks_more_numbers_than_available
@@ -36,13 +35,5 @@ class TestGeneratePredictions < Minitest::Test
       assert_operator picks.size, :<=, 3
     end
     assert_equal [3, 2, 1], predictions[:most]
-  end
-
-  def test_mix_contains_no_duplicates
-    ranked_balls = (1..10).to_a.reverse
-
-    predictions = LotteryAnalyzer.generate_predictions(ranked_balls, 6)
-
-    assert_equal predictions[:mix].uniq, predictions[:mix]
   end
 end

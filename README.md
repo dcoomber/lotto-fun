@@ -67,6 +67,28 @@ For South Africa, only draws from June 2026 onwards are used.  That is when the 
 
 Numbers are ranked by how often they have been drawn.  Numbers that haven't been drawn yet rank last, and ties go to the lower number.
 
+The "most", "median" and "least drawn" rows are the top, middle and bottom of that ranking.
+
+### How the mixes are picked
+
+The "older mix" and "newer mix" are random, but lean towards numbers that were common at different times:
+
+- **Older mix** favours numbers that used to be common and have since cooled off.
+- **Newer mix** favours numbers that are common now and weren't before.
+
+They are picked like this:
+
+1. The draws are split into even slices by age.  There are up to four, as long as a number is drawn at least twice per slice on average.
+2. In each slice, a number scores by how far above average it was drawn.
+3. For the older mix, each score is reduced by the number's best score in any newer slice, then multiplied by the age of the slice (1 for the newest, up to 4 for the oldest).  The newer mix does the same with time reversed.
+4. A number's weight is 1 plus the total.  The numbers are then drawn like a raffle, where each one has as many tickets as its weight.
+
+Special balls (e.g. the Powerball) are picked separately in the same way, with their own slices.  If there are only enough draws for one slice, both mixes favour the numbers drawn most overall.
+
+The mixes stay the same until there is a new draw.
+
+None of this improves the odds.  Every draw is independent, so any row is as likely to win as a quickpick.
+
 ## Using the scripts
 
 ```shell
@@ -88,58 +110,65 @@ ruby app/bin/predict.rb za
 South Africa (`za`):
 
 ```
-Lotto predictions
+Lotto picks
 ======================================================
-Most drawn:   [8, 10, 19, 24, 46, 47]
+Most drawn:   [7, 8, 10, 24, 46, 47]
 Median drawn: [2, 3, 4, 44, 48, 52]
 Least drawn:  [1, 27, 33, 37, 45, 49]
-Mix:          [1, 2, 10, 24, 49, 52]
+Older mix:    [3, 10, 30, 33, 43, 51]
+Newer mix:    [22, 31, 33, 39, 42, 46]
 
-Powerball predictions
+Powerball picks
 ======================================================
 Most drawn:   [4, 9, 21, 38, 40, "powerball: 4"]
-Median drawn: [12, 22, 26, 34, 46, "powerball: 12"]
+Median drawn: [14, 16, 22, 34, 46, "powerball: 12"]
 Least drawn:  [1, 11, 35, 41, 48, "powerball: 14"]
-Mix:          [4, 9, 11, 34, 46, "powerball: 4"]
+Older mix:    [4, 10, 38, 40, 45, "powerball: 13"]
+Newer mix:    [17, 27, 29, 40, 46, "powerball: 10"]
 ```
 
 UK (`uk`):
 
 ```
-Lotto predictions
+Lotto picks
 ======================================================
 Most drawn:   [22, 32, 38, 42, 45, 54]
-Median drawn: [3, 8, 14, 21, 55, 57]
-Least drawn:  [1, 10, 16, 19, 36, 50]
-Mix:          [3, 8, 16, 32, 50, 54]
+Median drawn: [3, 8, 14, 15, 55, 57]
+Least drawn:  [1, 7, 16, 19, 50, 58]
+Older mix:    [13, 22, 23, 24, 42, 56]
+Newer mix:    [11, 26, 34, 38, 43, 49]
 
-EuroMillions predictions
+EuroMillions picks
 ======================================================
 Most drawn:   [8, 10, 37, 39, 48, "lucky stars: 2, 10"]
-Median drawn: [2, 5, 11, 23, 33, "lucky stars: 4, 6"]
+Median drawn: [2, 5, 11, 38, 50, "lucky stars: 1, 4"]
 Least drawn:  [4, 6, 20, 40, 43, "lucky stars: 3, 7"]
-Mix:          [4, 11, 23, 39, 48, "lucky stars: 2, 10"]
+Older mix:    [15, 28, 33, 39, 48, "lucky stars: 6, 12"]
+Newer mix:    [8, 15, 37, 44, 47, "lucky stars: 1, 6"]
 
-Powerball predictions
+Powerball picks
 ======================================================
-Most drawn:   [3, 4, 19, 42, 58, "powerball: 23"]
-Median drawn: [2, 60, 64, 68, 69, "powerball: 1"]
+Most drawn:   [1, 3, 4, 15, 58, "powerball: 23"]
+Median drawn: [60, 64, 67, 68, 69, "powerball: 1"]
 Least drawn:  [52, 53, 62, 63, 66, "powerball: 26"]
-Mix:          [3, 19, 63, 68, 69, "powerball: 23"]
+Older mix:    [29, 37, 57, 58, 64, "powerball: 11"]
+Newer mix:    [1, 5, 30, 32, 51, "powerball: 9"]
 
-Set For Life predictions
+Set For Life picks
 ======================================================
 Most drawn:   [1, 4, 10, 15, 19, "life ball: 10"]
-Median drawn: [12, 14, 18, 23, 26, "life ball: 3"]
+Median drawn: [9, 14, 16, 40, 46, "life ball: 3"]
 Least drawn:  [8, 25, 27, 31, 44, "life ball: 2"]
-Mix:          [8, 10, 15, 18, 23, "life ball: 10"]
+Older mix:    [7, 15, 17, 35, 40, "life ball: 10"]
+Newer mix:    [2, 6, 10, 13, 18, "life ball: 2"]
 
-Thunderball predictions
+Thunderball picks
 ======================================================
 Most drawn:   [15, 16, 23, 25, 34, "thunderball: 3"]
-Median drawn: [12, 21, 26, 35, 37, "thunderball: 14"]
-Least drawn:  [13, 14, 22, 29, 39, "thunderball: 5"]
-Mix:          [13, 21, 25, 26, 34, "thunderball: 3"]
+Median drawn: [2, 5, 7, 12, 27, "thunderball: 14"]
+Least drawn:  [13, 14, 17, 22, 39, "thunderball: 5"]
+Older mix:    [3, 8, 15, 18, 39, "thunderball: 4"]
+Newer mix:    [3, 4, 15, 25, 26, "thunderball: 3"]
 ```
 
 ## Running the tests
