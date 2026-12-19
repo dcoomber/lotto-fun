@@ -177,22 +177,25 @@ Newer mix:    [3, 4, 15, 25, 26, "thunderball: 3"]
 
 The code is covered by a [Minitest](https://github.com/minitest/minitest) suite in `test/`.  Minitest and Rake ship with Ruby, so no gem installation is needed.  The tests use sample lottery results, so they don't need a network connection or a VPN.
 
-To run the tests locally (requires Ruby ~> 3.4; a `.ruby-version` is provided for rbenv):
+To run the tests in Docker:
 
 ```shell
-rake test
+docker compose run --rm test
 ```
 
 To run a single test file:
 
 ```shell
-ruby -Itest test/test_cli.rb
+docker compose run --rm test ruby -Itest test/test_cli.rb
 ```
 
-To run the tests in Docker:
+Local changes are picked up without rebuilding.  Add `--build` after `run` if the Dockerfile has changed.
+
+To run them without Docker (requires Ruby ~> 3.4; a `.ruby-version` is provided for rbenv):
 
 ```shell
-docker compose build && docker compose run --rm test
+rake test
+ruby -Itest test/test_cli.rb
 ```
 
 ## Experiments

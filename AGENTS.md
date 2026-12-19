@@ -28,13 +28,14 @@ The South African lottery site returns HTTP 403 outside South Africa, so fetchin
 
 ## Testing
 
-Minitest (standard library) tests live in `test/`, covering everything except requests to the real sites (`HTTP.fetch` is tested against a local server). Region parsers are tested against saved draw data in `test/fixtures/<region>/`, trimmed to a few draws. A `.ruby-version` pins 3.4.13 for rbenv.
+Minitest (standard library) tests live in `test/`, covering everything except requests to the real sites (`HTTP.fetch` is tested against a local server). Region parsers are tested against saved draw data in `test/fixtures/<region>/`, trimmed to a few draws. Run them in Docker:
 
 ```shell
-rake test                             # whole suite
-ruby -Itest test/test_cli.rb          # single file
-docker compose run --rm test          # in Docker
+docker compose run --rm test                                 # whole suite
+docker compose run --rm test ruby -Itest test/test_cli.rb    # single file
 ```
+
+`rake test` and `ruby -Itest test/test_cli.rb` also work without Docker, if Ruby 3.4.13 (pinned for rbenv in `.ruby-version`) is installed.
 
 GitHub Actions runs the suite in Docker on pull requests (`.github/workflows/test.yml`). There is no linter configured.
 
