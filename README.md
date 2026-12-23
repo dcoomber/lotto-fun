@@ -55,7 +55,9 @@ Thunderball draws five main numbers from a pool of 39 and one "Thunderball" from
 
 ### Draw history
 
-Every draw is saved in [data](./data), with one CSV file per game.  Each run fetches the latest draws, adds any new ones to the files and makes its predictions from everything saved.  If a lottery website can't be reached, the saved draws are used on their own.
+Every draw is saved in [data](./data), with one CSV file per game.  Each run fetches the latest draws, adds any new ones to the files and makes its predictions from everything saved.  If the latest draws can't be fetched, the saved draws are used on their own.
+
+A warning means that a website couldn't be reached, or that there are draws missing from the files.  An error means that something needs fixing, e.g. a website has changed or doesn't match the saved draws, and no new draws are saved for that game until it is.
 
 Commit the files after a run to keep the new draws.  The UK website only shows the previous 180 days, so run it more often than that to avoid gaps.
 
@@ -175,22 +177,25 @@ Newer mix:    [3, 4, 15, 25, 26, "thunderball: 3"]
 
 The code is covered by a [Minitest](https://github.com/minitest/minitest) suite in `test/`.  Minitest and Rake ship with Ruby, so no gem installation is needed.  The tests use sample lottery results, so they don't need a network connection or a VPN.
 
-To run the tests locally (requires Ruby ~> 3.4; a `.ruby-version` is provided for rbenv):
+To run the tests in Docker:
 
 ```shell
-rake test
+docker compose run --rm test
 ```
 
 To run a single test file:
 
 ```shell
-ruby -Itest test/test_cli.rb
+docker compose run --rm test ruby -Itest test/test_cli.rb
 ```
 
-To run the tests in Docker:
+Local changes are picked up without rebuilding.  Add `--build` after `run` if the Dockerfile has changed.
+
+To run them without Docker (requires Ruby ~> 3.4; a `.ruby-version` is provided for rbenv):
 
 ```shell
-docker compose build && docker compose run --rm test
+rake test
+ruby -Itest test/test_cli.rb
 ```
 
 ## Experiments

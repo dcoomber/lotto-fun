@@ -23,12 +23,18 @@ class DrawStore
   # Adds the draws that are not saved yet, and returns how many there were.
   def add(fetched)
     saved = draws.to_h { |draw| [key(draw), draw] }
-    changed = fetched.find { |draw| saved.fetch(key(draw), draw) != draw }
+    changed = fetched.find { |draw| !saved.fetch(key(draw), draw).matches?(draw) }
     raise HistoryError, "draw #{changed.number} on the site does not match #{path}" if changed
 
-    merged = saved.merge(fetched.to_h { |draw| [key(draw), draw] })
+    merged = fetched.to_h { |draw| [key(draw), draw] }.merge(saved)
     write(merged.sort.map(&:last)) if merged.size > saved.size
     merged.size - saved.size
+  end
+
+  # The numbers of the draws that should be between the saved ones but aren't.
+  def missing
+    numbers = draws.map(&:number)
+    numbers.empty? ? [] : (numbers.min..numbers.max).to_a - numbers
   end
 
   private
