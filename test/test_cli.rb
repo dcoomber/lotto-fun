@@ -19,6 +19,15 @@ class TestCLI < Minitest::Test
     assert_equal 0, run_cli(%w[za])
     assert_equal ['Lotto picks', 'Powerball picks'], @out.string.scan(/.* picks$/)
     refute_match(/Error|Warning/, @err.string)
+    refute_match(/ from /, @out.string)
+  end
+
+  def test_walks_through_the_draws_from_a_date
+    assert_equal 0, run_cli(%w[za 2026-12-01])
+
+    assert_equal ['Lotto from 2026-12-01', 'Lotto picks', 'Powerball from 2026-12-01', 'Powerball picks'],
+                 @out.string.scan(/^\w.* (?:from \S+|picks)$/)
+    assert_includes @out.string, 'Checked 0 draws: no significant wins (4 skipped with fewer than 10 earlier draws)'
   end
 
   def test_predicts_every_uk_game
@@ -34,10 +43,11 @@ class TestCLI < Minitest::Test
   end
 
   def test_rejects_bad_arguments
-    [[], %w[fr], %w[za 10]].each do |args|
+    [[], %w[fr], %w[za 10], %w[za 2026-13-01], %w[za 20261201], %w[za 2026-W49], %w[za 2026-12-01 x]].each do |args|
       assert_equal 2, run_cli(args), "expected #{args} to be rejected"
     end
     assert_includes @err.string, "Unknown region 'fr'"
+    assert_includes @err.string, "Invalid date '2026-13-01'"
     assert_includes @err.string, 'Usage:'
     assert_empty @out.string
   end

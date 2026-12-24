@@ -23,6 +23,17 @@ class TestPredictor < Minitest::Test
     REPORT
   end
 
+  def test_picks_main_and_special_balls
+    game = { name: 'Powerball', balls: 2, pool: [3, 7, 9], special: 'powerball',
+             special_balls: 1, special_pool: 1..5, predict_special: true }
+    picks = Predictor.picks(game, HISTORY)
+
+    assert_equal %i[most median least older newer], picks.keys
+    assert_equal({ main: [3, 7], special: [4] }, picks[:most])
+    assert_equal({ main: [3, 9], special: [5] }, picks[:least])
+    assert_nil Predictor.picks(game.merge(predict_special: false), HISTORY)[:most][:special]
+  end
+
   def test_reports_a_single_special_ball
     game = { name: 'Powerball', balls: 2, pool: [3, 7, 9], special: 'powerball',
              special_balls: 1, special_pool: 1..5, predict_special: true }

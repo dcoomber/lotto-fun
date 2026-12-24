@@ -16,16 +16,25 @@ module Predictor
   }.freeze
 
   def self.report(game, history)
+    lines = picks(game, history).map { |bucket, pick| "#{LABELS[bucket].ljust(13)} #{line(game, pick)}" }
+
+    ["#{game[:name]} picks", '=' * 54, *lines].join("\n")
+  end
+
+  # The sorted :main and :special balls picked for each bucket, in the order of LABELS.
+  # :special is nil if players don't pick the special balls.
+  def self.picks(game, history)
     main = predictions(history.map(&:main), game[:pool], game[:balls])
     special = predictions(history.map(&:special), game[:special_pool], game[:special_balls]) if game[:predict_special]
 
-    lines = LABELS.map do |bucket, label|
-      picks = main[bucket].sort
-      picks.push("#{game[:special]}: #{special[bucket].sort.join(', ')}") if special
-      "#{label.ljust(13)} #{picks}"
-    end
+    LABELS.keys.to_h { |bucket| [bucket, { main: main[bucket].sort, special: special&.fetch(bucket)&.sort }] }
+  end
 
-    ["#{game[:name]} picks", '=' * 54, *lines].join("\n")
+  # One bucket's picks, as they are printed.
+  def self.line(game, pick)
+    balls = pick[:main].dup
+    balls.push("#{game[:special]}: #{pick[:special].join(', ')}") if pick[:special]
+    balls.to_s
   end
 
   def self.predictions(draws, pool, num_picks)

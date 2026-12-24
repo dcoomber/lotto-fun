@@ -99,7 +99,11 @@ docker compose run --rm app za
 docker compose run --rm app uk
 ```
 
-The argument is the region.
+The argument is the region.  An optional date also walks through the draws from that date, as explained [below](#walking-through-past-draws):
+
+```shell
+docker compose run --rm app uk 2026-11-01
+```
 
 To run it without Docker (requires Ruby ~> 3.4):
 
@@ -172,6 +176,23 @@ Least drawn:  [13, 14, 17, 22, 39, "thunderball: 5"]
 Older mix:    [3, 8, 15, 18, 39, "thunderball: 4"]
 Newer mix:    [3, 4, 15, 25, 26, "thunderball: 3"]
 ```
+
+### Walking through past draws
+
+Given a date, the run also checks what the picks would have won in every saved draw from that date (on or after it).  Before each draw, the picks are made from the earlier draws only, just as a run before that draw would have made them.  Each round of a UK Lotto draw is checked on its own.
+
+Only significant wins are listed: all of the balls picked, or all but one, counting the main and special balls together.  For example, 5 of 6 in Lotto (with the bonus shown if it was among the picks), 5 + 1 or 4 + 2 Lucky Stars in EuroMillions, and 5, or 4 + the Powerball, in Powerball.  After the wins, a summary says how many draws were checked.
+
+Draws with fewer than 10 earlier draws are skipped, as picks from so little history mean very little, and the summary says how many.  The usual picks for the next draw follow the walk-through.
+
+```
+Thunderball from 2026-12-22
+======================================================
+Draw 4030 (2026-12-22) Most drawn:   [15, 16, 23, 25, 34, "thunderball: 3"] matched 5 + thunderball: 3
+Checked 1 draw: 1 significant win
+```
+
+Winning in the past doesn't make a row more likely to win in future.
 
 ## Running the tests
 
