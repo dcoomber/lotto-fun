@@ -14,13 +14,13 @@ The region is a required argument. An optional ISO 8601 date (`2026-11-01`) also
 docker compose build
 docker compose run --rm app za
 docker compose run --rm app uk
+docker compose run --rm app uk 2026-11-01   # with a walk-through
 ```
 
 Or directly with Ruby (~> 3.4):
 
 ```shell
 ruby app/bin/predict.rb za
-docker compose run --rm app uk 2026-11-01   # with a walk-through
 ```
 
 Each run adds new draws to `data/<region>/<game>.csv`, which is committed to git. Don't edit those files by hand.
